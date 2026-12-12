@@ -1,7 +1,7 @@
 /**
  * Expands a session into the flat list of reps the timer runs through: one
- * entry per swim, so 4 x 50 becomes four reps and 2 rounds of three sets
- * become the sets' reps twice over.
+ * entry per swim, so 4 x 50 becomes four reps. 2 rounds of three sets
+ * become the sets' reps twice over with the round tracked in the object for display.
  *
  * Planned times are worked out here rather than written in the file, so they
  * stay right when a set changes. A rep on an interval is planned to take its
