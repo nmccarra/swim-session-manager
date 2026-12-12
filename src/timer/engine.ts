@@ -3,8 +3,10 @@
  *
  * Everything here is a plain function of the state and the current time, so
  * it can be tested by moving a fake clock forward. There is no DOM and no
- * real clock: the screen passes `now` in (milliseconds, such as
- * performance.now()) and renders whatever state comes back.
+ * real clock: the screen passes `now` in as Date.now() milliseconds and
+ * renders whatever state comes back. Use Date.now() rather than
+ * performance.now(), which may stop counting while an iPad is asleep, and
+ * use the same clock for every call.
  *
  * Time is kept as timestamps, not counted ticks: a rep's elapsed time is
  * now minus when it started. A setInterval that adds a second per tick drifts,
