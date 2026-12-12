@@ -35,13 +35,13 @@ describe("session files", () => {
     expect(entries.length).toBeGreaterThan(0);
   });
 
-  it.each(entries)("%s parses", (path, text) => {
-    expect(errorsOf(parseSession(text, { fileName: path }))).toEqual([]);
+  it.each(entries)("%s parses", (_path, text) => {
+    expect(errorsOf(parseSession(text))).toEqual([]);
   });
 });
 
 describe("the sample session", () => {
-  const result = parseSession(sessionFiles[SAMPLE] ?? "", { fileName: SAMPLE });
+  const result = parseSession(sessionFiles[SAMPLE] ?? "");
   if (!result.ok) throw new Error(result.errors.join("\n"));
   const { session: sample } = result;
 
@@ -227,23 +227,8 @@ describe("session_date", () => {
     ).toEqual(['session_date must be a real date, as "YYYY-MM-DD"']);
   });
 
-  it("comes from the file name when left out", () => {
+  it("is today when left out", () => {
     const result = parseSession(session(GOOD_SET, ""), {
-      fileName: "white/2026-12-11-threshold.yaml",
-    });
-    expect(result.ok && result.session.sessionDate).toBe("2026-12-11");
-  });
-
-  it("prefers the field to the file name", () => {
-    const result = parseSession(session(GOOD_SET), {
-      fileName: "2026-01-01-old.yaml",
-    });
-    expect(result.ok && result.session.sessionDate).toBe("2026-12-04");
-  });
-
-  it("is today when neither the field nor the file name gives one", () => {
-    const result = parseSession(session(GOOD_SET, ""), {
-      fileName: "threshold.yaml",
       today: new Date(2026, 11, 12, 23, 30),
     });
     expect(result.ok && result.session.sessionDate).toBe("2026-12-12");
