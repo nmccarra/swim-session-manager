@@ -11,50 +11,17 @@
  * until "next rep" is tapped.
  */
 import { formatClock } from "./time";
-import type { Section, Session, SetItem } from "./types";
+import type {
+  Rep,
+  Section,
+  SectionTimeline,
+  Session,
+  SessionTimeline,
+  SetItem,
+} from "./types";
 
 /** Default interval for planning a rep with no interval: 2:00 per 100, in seconds. */
 export const DEFAULT_INTERVAL_PER_100 = 120;
-
-/** One swim, in the order the timer runs them. */
-export interface Rep {
-  /** What to swim, such as "Rep 2 of 4: 50 FC kick, 25 fast / 25 easy". */
-  label: string;
-  /** Which round this rep is in, such as "Round 1 of 2". Absent outside rounds. */
-  round?: string;
-  /** Distance of this rep in pool units. */
-  distance: number;
-  /** Send-off in seconds. Absent when the set has no interval. */
-  interval?: number;
-  /** Coaching notes to show with this rep: the round's notes, then the set's. */
-  notes: string[];
-  /** Planned start, in seconds from the start of the session. */
-  plannedStart: number;
-  /** Planned length in seconds: the interval, or the default interval when there is none. */
-  plannedDuration: number;
-  /** Planned start as a 24-hour clock time, such as "19:43". Absent when the session has no start. */
-  plannedClock?: string;
-}
-
-/** A section expanded into reps, with its totals. */
-export interface SectionTimeline {
-  name: string;
-  notes?: string;
-  reps: Rep[];
-  /** Total distance of the section's reps. */
-  distance: number;
-  /** Planned start, in seconds from the start of the session. */
-  plannedStart: number;
-  /** Planned length of the section in seconds. */
-  plannedDuration: number;
-}
-
-/** A whole session expanded section by section, with its totals. */
-export interface SessionTimeline {
-  sections: SectionTimeline[];
-  distance: number;
-  plannedDuration: number;
-}
 
 export function sessionTimeline(session: Session): SessionTimeline {
   const sections: SectionTimeline[] = [];

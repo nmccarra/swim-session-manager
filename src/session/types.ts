@@ -1,7 +1,12 @@
 /**
- * A swim session as the app uses it, after parse.ts has read and checked the
- * YAML file. Field names follow TypeScript style (sessionDate), and intervals
- * are already in seconds.
+ * The types the app works with.
+ *
+ * Session and the types under it are a session as the app uses it, after
+ * parse.ts has read and checked the YAML file. Field names follow TypeScript
+ * style (sessionDate), and intervals are already in seconds.
+ *
+ * Rep, SectionTimeline and SessionTimeline are the same session expanded by
+ * timeline.ts into the reps the timer runs through, with planned times.
  */
 export interface Session {
   /** Shown in the session list and at the top of the runner. */
@@ -55,4 +60,53 @@ export interface Round {
   sets: SetItem[];
   /** Coaching notes for the whole group. */
   notes?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Timeline: a session expanded into reps by timeline.ts.
+
+/** One swim, in the order the timer runs them. */
+export interface Rep {
+  /** What to swim, such as "Rep 2 of 4: 50 FC kick, 25 fast / 25 easy". */
+  label: string;
+  /** Which round this rep is in, such as "Round 1 of 2". Absent outside rounds. */
+  round?: string;
+  /** Distance of this rep in pool units. */
+  distance: number;
+  /** Send-off in seconds. Absent when the set has no interval. */
+  interval?: number;
+  /** Coaching notes to show with this rep: the round's notes, then the set's. */
+  notes: string[];
+  /** Planned start, in seconds from the start of the session. */
+  plannedStart: number;
+  /** Planned length in seconds: the interval, or the default interval when there is none. */
+  plannedDuration: number;
+  /** Planned start as a 24-hour clock time, such as "19:43". Absent when the session has no start. */
+  plannedClock?: string;
+}
+
+/** A section expanded into reps, with its totals. */
+export interface SectionTimeline {
+  /** Section heading, such as "Main Set". */
+  name: string;
+  /** Coaching notes for the whole section. */
+  notes?: string;
+  /** The section's reps, in the order they are swum. */
+  reps: Rep[];
+  /** Total distance of the section's reps. */
+  distance: number;
+  /** Planned start, in seconds from the start of the session. */
+  plannedStart: number;
+  /** Planned length of the section in seconds. */
+  plannedDuration: number;
+}
+
+/** A whole session expanded section by section, with its totals. */
+export interface SessionTimeline {
+  /** The sections in the order they are swum. */
+  sections: SectionTimeline[];
+  /** Total distance of the session. */
+  distance: number;
+  /** Planned length of the session in seconds. */
+  plannedDuration: number;
 }
