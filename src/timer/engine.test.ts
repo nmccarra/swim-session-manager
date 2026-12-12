@@ -19,8 +19,8 @@ import {
   resume,
   start,
   tick,
-  type TimerState,
 } from "./engine";
+import type { TimerState } from "./types";
 
 const s = (seconds: number) => seconds * 1000;
 

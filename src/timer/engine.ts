@@ -14,22 +14,7 @@
  * straight away. Reps with no interval count up until nextRep is called.
  */
 import type { Rep, SessionTimeline } from "../session/types";
-
-export type TimerStatus =
-  "ready" | "running" | "paused" | "sectionComplete" | "sessionComplete";
-
-export interface TimerState {
-  timeline: SessionTimeline;
-  /** Which section is on screen. */
-  sectionIndex: number;
-  /** Which rep of that section is being swum, or is next when ready. */
-  repIndex: number;
-  status: TimerStatus;
-  /** When the current rep started, in ms. Moved forward by the length of each pause. */
-  repStartedAt: number;
-  /** When the timer was paused, in ms. Only set while paused. */
-  pausedAt?: number;
-}
+import type { DigitColour, TimerState } from "./types";
 
 /** A timer waiting to start the first rep of a section. */
 export function createTimer(
@@ -79,8 +64,6 @@ export function remainingSeconds(
     ? undefined
     : interval - elapsedSeconds(state, now);
 }
-
-export type DigitColour = "normal" | "amber" | "red";
 
 /** Normal at 10 seconds or more left, amber below 10, red below 3. */
 export function digitColour(secondsRemaining: number): DigitColour {
