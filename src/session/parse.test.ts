@@ -241,14 +241,12 @@ describe("session_date", () => {
     expect(result.ok && result.session.sessionDate).toBe("2026-12-04");
   });
 
-  it("is required when the file name has no date", () => {
-    expect(
-      errorsOf(
-        parseSession(session(GOOD_SET, ""), { fileName: "threshold.yaml" }),
-      ),
-    ).toEqual([
-      'session_date is missing; add it as "YYYY-MM-DD" or start the file name with the date',
-    ]);
+  it("is today when neither the field nor the file name gives one", () => {
+    const result = parseSession(session(GOOD_SET, ""), {
+      fileName: "threshold.yaml",
+      today: new Date(2026, 11, 12, 23, 30),
+    });
+    expect(result.ok && result.session.sessionDate).toBe("2026-12-12");
   });
 });
 
