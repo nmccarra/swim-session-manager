@@ -32,24 +32,8 @@ sections:
         interval: "1:35"
 
   - name: Main Set
-    distance: 1500
+    distance: 600
     sets:
-      - reps: 4
-        distance: 50
-        stroke: FC kick
-        description: 25 fast / 25 easy
-        interval: "1:50"
-        notes: Aim around 40s on the fast 25.
-      - reps: 3
-        distance: 200
-        stroke: FC
-        description: Steady aerobic
-        interval: "4:05"
-        notes: Hold around 3:54 or your own steady pace.
-      - reps: 1
-        distance: 100
-        stroke: FC
-        description: Easy
       - rounds: 2
         notes: >-
           Set individual push-start targets before the set. Use half
