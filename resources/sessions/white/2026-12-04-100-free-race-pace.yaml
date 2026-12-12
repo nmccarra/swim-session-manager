@@ -1,0 +1,105 @@
+title: 100 free race pace
+session_date: "2026-12-04"
+pool: 25m
+start: "19:30"
+sections:
+  - name: Warm Up
+    distance: 500
+    sets:
+      - reps: 1
+        distance: 300
+        stroke: FC/BR
+        description: Easy
+      - reps: 4
+        distance: 50
+        stroke: FC
+        description: Build 1-4
+        interval: "1:10"
+        notes: On #4, race rhythm for 15m, then ease.
+
+  - name: Technique
+    distance: 400
+    sets:
+      - reps: 4
+        distance: 50
+        stroke: FC
+        description: Single arm, breathing to same side
+        interval: "1:35"
+      - reps: 4
+        distance: 50
+        stroke: FC
+        description: Single arm, breathing to opposite side
+        interval: "1:35"
+
+  - name: Main Set
+    distance: 1500
+    sets:
+      - reps: 4
+        distance: 50
+        stroke: FC kick
+        description: 25 fast / 25 easy
+        interval: "1:50"
+        notes: Aim around 40s on the fast 25.
+      - reps: 3
+        distance: 200
+        stroke: FC
+        description: Steady aerobic
+        interval: "4:05"
+        notes: Hold around 3:54 or your own steady pace.
+      - reps: 1
+        distance: 100
+        stroke: FC
+        description: Easy
+      - rounds: 2
+        notes: >-
+          Set individual push-start targets before the set. Use half
+          the 100 target for each 50. Call the split at halfway on the
+          100 and time both 50s. If round one misses pace twice or
+          stroke quality drops, give a longer recovery or make round
+          two easy FC.
+        sets:
+          - reps: 1
+            distance: 100
+            stroke: FC
+            description: From a push, 100 free race rhythm
+            interval: "3:00"
+            notes: Hold race rhythm through the third 25, strong kick home.
+          - reps: 2
+            distance: 50
+            stroke: FC
+            description: From a push, 100 free race pace
+            interval: "1:45"
+            notes: Match the two 50s within 1 second.
+          - reps: 1
+            distance: 100
+            stroke: FC
+            description: Easy
+            interval: "2:45"
+
+  - name: Starts
+    distance: 150
+    notes: >-
+      Waves, one diver per block. Use a push start when block
+      clearance is pending.
+    sets:
+      - reps: 2
+        distance: 25
+        description: Streamline glide, then easy to the wall
+        interval: "2:00"
+      - reps: 2
+        distance: 25
+        description: Dolphin kicks, break out by 10m
+        interval: "2:00"
+      - reps: 2
+        distance: 25
+        stroke: FC
+        description: Race start, fast to 15m, then easy
+        interval: "2:00"
+
+  - name: Cool Down
+    distance: 200
+    sets:
+      - reps: 1
+        distance: 200
+        stroke: FC/BR
+        description: Easy
