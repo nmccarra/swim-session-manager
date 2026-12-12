@@ -72,7 +72,7 @@ describe("the sample session", () => {
   });
 
   it("reads rounds with their own sets and notes", () => {
-    const round = sample.sections[2]?.sets[3];
+    const round = sample.sections[2]?.sets[0];
     expect(round).toMatchObject({ kind: "round", rounds: 2 });
     expect(
       round?.kind === "round" && round.sets.map((s) => s.interval),
