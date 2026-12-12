@@ -6,21 +6,30 @@ describe("parseInterval", () => {
     ["1:10", 70],
     ["0:45", 45],
     ["0:00", 0],
+    ["01:10", 70],
+    ["00:45", 45],
     ["10:00", 600],
-    ["65:00", 3900],
-    ["1:05:00", 3900],
-    ["2:00:30", 7230],
+    ["59:59", 3599],
     [" 1:10 ", 70],
   ])("parses %s as %i seconds", (text, seconds) => {
     expect(parseInterval(text)).toBe(seconds);
   });
 
-  it.each(["1:7", "1:60", "abc", "", "-1:00", "1:10.5", "1:5:00", ":30", "1:"])(
-    "rejects %j",
-    (text) => {
-      expect(() => parseInterval(text)).toThrow(`'${text}' is not m:ss`);
-    },
-  );
+  it.each([
+    "1:7",
+    "1:60",
+    "60:00",
+    "100:00",
+    "1:00:00",
+    "abc",
+    "",
+    "-1:00",
+    "1:10.5",
+    ":30",
+    "1:",
+  ])("rejects %j", (text) => {
+    expect(() => parseInterval(text)).toThrow(`'${text}' is not mm:ss`);
+  });
 });
 
 describe("formatSeconds", () => {
@@ -30,9 +39,8 @@ describe("formatSeconds", () => {
     [0, "0:00"],
     [600, "10:00"],
     [3599, "59:59"],
-    [3600, "1:00:00"],
-    [3900, "1:05:00"],
-    [7230, "2:00:30"],
+    [3600, "60:00"],
+    [5400, "90:00"],
     [70.9, "1:10"],
   ])("formats %d as %s", (seconds, text) => {
     expect(formatSeconds(seconds)).toBe(text);
@@ -46,7 +54,7 @@ describe("formatSeconds", () => {
   );
 
   it("round-trips with parseInterval", () => {
-    for (const text of ["0:45", "1:10", "59:59", "1:00:00", "2:00:30"]) {
+    for (const text of ["0:00", "0:45", "1:10", "59:59"]) {
       expect(formatSeconds(parseInterval(text))).toBe(text);
     }
   });
