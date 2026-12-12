@@ -1,0 +1,6 @@
+# Groups on the home screen, in this order. id is the group's folder under
+# resources/sessions. Folders not listed here still appear, after these,
+# named after the folder.
+groups:
+  - id: white
+    name: White squad
