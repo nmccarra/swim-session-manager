@@ -5,14 +5,16 @@
  *
  * Planned times are worked out here rather than written in the file, so they
  * stay right when a set changes. A rep on an interval is planned to take its
- * interval. An off-the-clock rep has no interval, so for planning only it is
- * given OFF_CLOCK_SECONDS_PER_100; the timer itself waits for a tap.
+ * interval. A rep with no interval in the file is planned with the default
+ * interval, DEFAULT_INTERVAL_PER_100, scaled to its distance. The default only
+ * sets planned times: when the session runs, a rep with no interval counts up
+ * until "next rep" is tapped.
  */
 import { formatClock } from "./time";
 import type { Section, Session, SetItem } from "./types";
 
-/** Planning allowance for an off-the-clock swim: 2:00 per 100. */
-export const OFF_CLOCK_SECONDS_PER_100 = 120;
+/** Default interval for planning a rep with no interval: 2:00 per 100, in seconds. */
+export const DEFAULT_INTERVAL_PER_100 = 120;
 
 /** One swim, in the order the timer runs them. */
 export interface Rep {
@@ -22,13 +24,13 @@ export interface Rep {
   round?: string;
   /** Distance of this rep in pool units. */
   distance: number;
-  /** Send-off in seconds. Absent for an off-the-clock swim. */
+  /** Send-off in seconds. Absent when the set has no interval. */
   interval?: number;
   /** Coaching notes to show with this rep: the round's notes, then the set's. */
   notes: string[];
   /** Planned start, in seconds from the start of the session. */
   plannedStart: number;
-  /** Planned length in seconds: the interval, or the off-the-clock allowance. */
+  /** Planned length in seconds: the interval, or the default interval when there is none. */
   plannedDuration: number;
   /** Planned start as a 24-hour clock time, such as "19:43". Absent when the session has no start. */
   plannedClock?: string;
@@ -82,7 +84,7 @@ export function sectionTimeline(
   let offset = plannedStart;
   const add = (set: SetItem, round?: string, roundNotes?: string) => {
     for (let rep = 1; rep <= set.reps; rep += 1) {
-      const plannedDuration = set.interval ?? offClockSeconds(set.distance);
+      const plannedDuration = set.interval ?? defaultInterval(set.distance);
       reps.push({
         label: `Rep ${rep} of ${set.reps}: ${describeSet(set)}`,
         distance: set.distance,
@@ -127,8 +129,9 @@ function describeSet(set: SetItem): string {
   return `${swim}, ${set.description}`;
 }
 
-function offClockSeconds(distance: number): number {
-  return Math.round((distance / 100) * OFF_CLOCK_SECONDS_PER_100);
+/** The default interval for a rep of this distance: 300 is 6:00. */
+function defaultInterval(distance: number): number {
+  return Math.round((distance / 100) * DEFAULT_INTERVAL_PER_100);
 }
 
 function sum(values: readonly number[]): number {

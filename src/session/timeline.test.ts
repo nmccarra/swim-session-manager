@@ -72,7 +72,7 @@ describe("the sample session", () => {
     expect(section("Technique").reps[0]?.notes).toEqual([]);
   });
 
-  it("keeps the interval in seconds, and none for off-the-clock swims", () => {
+  it("keeps the interval in seconds, and none when the set has no interval", () => {
     const [easy, build] = section("Warm Up").reps;
     expect(easy).not.toHaveProperty("interval");
     expect(build?.interval).toBe(70);
@@ -144,7 +144,7 @@ describe("sectionTimeline", () => {
     ]);
   });
 
-  it("plans an off-the-clock swim at 2:00 per 100", () => {
+  it("plans a rep with no interval at the default of 2:00 per 100", () => {
     const expanded = sectionTimeline({
       name: "Cool Down",
       sets: [{ kind: "set", reps: 1, distance: 150, description: "Easy" }],
