@@ -135,6 +135,16 @@ export interface ControlsProps {
 /** Keyboard shortcuts: a key, as KeyboardEvent.key gives it (" " for space), and what it does. */
 export type Shortcuts = Partial<Record<string, () => void>>;
 
+/** What useBeeps remembers about one draw, to compare with the next. */
+export interface BeepMoment {
+  /** Whole seconds left, as the big digits show them. Absent unless a rep with an interval is running. */
+  secondsLeft?: number | undefined;
+  /** When the rep on screen started, so a new or restarted rep counts as a change. */
+  repStartedAt: number;
+  /** When the running rep's interval ends. Absent unless a rep with an interval is running. */
+  endsAt?: number;
+}
+
 export interface SessionCompleteProps {
   timeline: SessionTimeline;
   pool?: string | undefined;
