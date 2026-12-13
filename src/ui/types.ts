@@ -1,5 +1,5 @@
 /** The types the screens work with. */
-import type { Session } from "../session/types";
+import type { Session, SessionTimeline } from "../session/types";
 import type { TimerState } from "../timer/types";
 import type { Group, SessionEntry } from "../sources/types";
 
@@ -76,4 +76,39 @@ export interface TimerHandle {
   now: number;
   /** Runs an engine action now, such as `act(pause)`. */
   act: (action: TimerAction) => void;
+}
+
+// ---------------------------------------------------------------------------
+// Runner props
+
+export interface RunnerProps {
+  /** The session to run, expanded into reps. */
+  timeline: SessionTimeline;
+  /** The pool length, such as "25m", for writing distances in metres or yards. */
+  pool?: string | undefined;
+}
+
+/** The props of the clock, which RepView passes on. */
+export interface ClockProps {
+  state: TimerState;
+  now: number;
+}
+
+export interface RepViewProps {
+  state: TimerState;
+  /** The time `state` was brought up to date, from useTimer. */
+  now: number;
+  pool?: string | undefined;
+}
+
+export interface SectionCompleteProps {
+  state: TimerState;
+  pool?: string | undefined;
+  /** Starts the next section. */
+  onContinue: () => void;
+}
+
+export interface SessionCompleteProps {
+  timeline: SessionTimeline;
+  pool?: string | undefined;
 }
