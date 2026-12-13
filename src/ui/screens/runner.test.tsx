@@ -85,15 +85,24 @@ describe("Runner", () => {
     expect(text(".secondary")).toBe("0:12");
   });
 
-  it("colours the digits amber under 10 seconds left and red under 3", () => {
-    const { container, press } = showRunner();
+  it("colours the digits amber from 0:09 and red from 0:05", () => {
+    const { container, text, press } = showRunner();
     const digits = () => container.querySelector(".digits")?.classList;
     press("Start");
-    wait(45);
+    wait(50.5);
+    expect(text(".digits")).toBe("0:10");
     expect(digits()).toContain("normal");
-    wait(6);
+    wait(1);
+    expect(text(".digits")).toBe("0:09");
     expect(digits()).toContain("amber");
-    wait(7.5);
+    wait(3);
+    expect(text(".digits")).toBe("0:06");
+    expect(digits()).toContain("amber");
+    wait(1);
+    expect(text(".digits")).toBe("0:05");
+    expect(digits()).toContain("red");
+    wait(4);
+    expect(text(".digits")).toBe("0:01");
     expect(digits()).toContain("red");
   });
 
