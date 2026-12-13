@@ -1,4 +1,4 @@
-/** The rep being swum: section, progress circles, label, notes, clock and the next rep. */
+/** The rep being swum: section, progress circles, label, clock and the next rep. */
 import { currentRep, nextRepInSection } from "../../timer/engine";
 import { formatDistance } from "../format";
 import type { RepViewProps } from "../types";
@@ -34,13 +34,6 @@ export function RepView({ state, now, pool }: RepViewProps) {
         )}
       </header>
       <p class="label">{rep.label}</p>
-      {rep.notes.length > 0 && (
-        <ul class="notes">
-          {rep.notes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
-      )}
       <Clock state={state} now={now} />
       <p class="next">
         {next
