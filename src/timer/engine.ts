@@ -16,8 +16,8 @@
  * straight away. Reps with no interval count up until nextRep is called.
  *
  * There is no pause and resume. Stop freezes the clock; from there the coach
- * restarts the rep or the section, or moves to another section, and each of
- * those starts running straight away.
+ * restarts the rep or the section, skips the rep, or moves to another section,
+ * and each of those starts running straight away.
  */
 import type { Rep, SessionTimeline } from "../session/types";
 import type { DigitColour, TimerState } from "./types";
@@ -122,6 +122,22 @@ export function stop(state: TimerState, now: number): TimerState {
 export function nextRep(state: TimerState, now: number): TimerState {
   if (state.status !== "running") return state;
   return advanceRep(state, now);
+}
+
+/**
+ * Leaves the current rep early and starts the next one now, running, whether
+ * running or stopped. Does nothing on a section's last rep, so a section can't
+ * be ended by accident: nextRep or nextSection end it instead.
+ */
+export function skipRep(state: TimerState, now: number): TimerState {
+  if (state.status !== "running" && state.status !== "stopped") return state;
+  if (nextRepInSection(state) === undefined) return state;
+  return {
+    ...withoutStop(state),
+    status: "running",
+    repIndex: state.repIndex + 1,
+    repStartedAt: now,
+  };
 }
 
 /** Starts the current rep again from zero, straight away, whether running or stopped. */

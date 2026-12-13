@@ -115,6 +115,7 @@ describe("buttons", () => {
     expect(text(".secondary")).toBe("0:10");
     expect(buttons()).toEqual([
       "Restart rep",
+      "Skip rep",
       "Restart section",
       "‹ Previous section",
       "Next section ›",
@@ -194,6 +195,52 @@ describe("buttons", () => {
     press("Repeat Main Set");
     expect(text(".section-name")).toBe("Main Set");
     expect(label(repDots)).toBe("Rep 1 of 3");
+  });
+});
+
+describe("Skip rep", () => {
+  it("starts the next rep straight away", () => {
+    const { text, label, press } = showRunner();
+    press("Next section ›");
+    wait(20.5);
+    press("Skip rep");
+    expect(label(repDots)).toBe("Rep 2 of 3");
+    wait(0.5);
+    expect(text(".digits")).toBe("1:00");
+  });
+
+  it("starts the next rep running from stopped", () => {
+    const { container, label, press } = showRunner();
+    press("Next section ›");
+    wait(20.5);
+    press("Stop");
+    press("Skip rep");
+    expect(container.querySelector(".runner")?.classList).toContain("running");
+    expect(label(repDots)).toBe("Rep 2 of 3");
+  });
+
+  it("fills the skipped rep's circle green like the others", () => {
+    const { container, press } = showRunner();
+    press("Next section ›");
+    press("Skip rep");
+    expect(container.querySelectorAll(".dot.filled")).toHaveLength(1);
+  });
+
+  it("is greyed out and does nothing on the section's last rep", () => {
+    const { label, button, press } = showRunner();
+    press("Next section ›");
+    press("Skip rep");
+    press("Skip rep");
+    expect(label(repDots)).toBe("Rep 3 of 3");
+    expect(button("Skip rep")?.disabled).toBe(true);
+    press("Skip rep");
+    expect(label(repDots)).toBe("Rep 3 of 3");
+  });
+
+  it("is there for a rep with no interval (greyed out here, as Warm Up has one rep)", () => {
+    const { button, press } = showRunner();
+    press("Start");
+    expect(button("Skip rep")?.disabled).toBe(true);
   });
 });
 
