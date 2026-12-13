@@ -1,19 +1,4 @@
-/** Pieces and formatting used by more than one screen. */
-import { el } from "../dom";
-
-/** The "‹ Groups" style link at the top of a screen, back to the one above it. */
-export function backLink(href: string, label: string): HTMLElement {
-  return el("a", { class: "back", href }, `‹ ${label}`);
-}
-
-/** A list of problems, such as a session file's mistakes, shown in red. */
-export function errorList(errors: string[]): HTMLElement {
-  return el(
-    "ul",
-    { class: "errors" },
-    ...errors.map((error) => el("li", {}, error)),
-  );
-}
+/** How dates and distances are written on screen. */
 
 /**
  * "2026-12-04" to "Fri 4 Dec 2026". Read as UTC, so the day never shifts with

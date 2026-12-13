@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, cleanup, render } from "@testing-library/preact";
+import { afterEach, describe, expect, it } from "vitest";
 import { fileEntries } from "../sources/files";
 import { buildGroups } from "../sources/index";
-import { screenFor, startApp } from "./app";
+import { App, Screen } from "./app";
+import { formatDate, formatDistance } from "./format";
 import { parseRoute, routeHash } from "./router";
-import { formatDate, formatDistance } from "./screens/shared";
-import type { AppData } from "./types";
+import type { AppData, Route } from "./types";
 
 function sessionFile(title: string, date: string): string {
   return `title: ${title}
@@ -49,6 +50,15 @@ const data: AppData = {
   errors: [],
 };
 
+afterEach(() => {
+  cleanup();
+  window.location.hash = "";
+});
+
+function show(route: Route, appData = data): Element {
+  return render(<Screen route={route} data={appData} />).container;
+}
+
 const texts = (root: ParentNode, selector: string) =>
   [...root.querySelectorAll(selector)].map((node) => node.textContent);
 
@@ -81,9 +91,8 @@ describe("routes", () => {
 });
 
 describe("home screen", () => {
-  const screen = screenFor({ screen: "home" }, data);
-
   it("lists groups in groups.yaml order with their session counts", () => {
+    const screen = show({ screen: "home" });
     expect(texts(screen, ".group .name")).toEqual([
       "White squad",
       "Orange squad",
@@ -92,27 +101,28 @@ describe("home screen", () => {
   });
 
   it("links each group to its screen", () => {
+    const screen = show({ screen: "home" });
     expect(
       [...screen.querySelectorAll(".group")].map((a) => a.getAttribute("href")),
     ).toEqual(["#/white", "#/orange"]);
   });
 
   it("shows problems with groups.yaml", () => {
-    const withErrors = screenFor(
+    const screen = show(
       { screen: "home" },
       { ...data, errors: ["groups.yaml: groups.0.name is missing"] },
     );
-    expect(texts(withErrors, ".errors li")).toEqual([
+    expect(texts(screen, ".errors li")).toEqual([
       "groups.yaml: groups.0.name is missing",
     ]);
   });
 });
 
 describe("group screen", () => {
-  const screen = screenFor({ screen: "group", groupId: "white" }, data);
+  const white = () => show({ screen: "group", groupId: "white" });
 
   it("sorts sessions newest first, with a broken file last", () => {
-    expect(texts(screen, ".session .title")).toEqual([
+    expect(texts(white(), ".session .title")).toEqual([
       "Newer",
       "Older",
       "broken.yaml",
@@ -120,11 +130,13 @@ describe("group screen", () => {
   });
 
   it("shows each session's date, distance and sections", () => {
+    const screen = white();
     expect(texts(screen, ".session .meta")[0]).toBe("Tue 8 Dec 2026 · 1,400m");
     expect(texts(screen, ".session .sections")[0]).toBe("Warm Up, Main Set");
   });
 
   it("shows a broken file's errors and a link to fix it", () => {
+    const screen = white();
     expect(texts(screen, ".broken .errors li")).toEqual([
       "Main Set, set 1: interval '4:5' is not mm:ss",
     ]);
@@ -134,6 +146,7 @@ describe("group screen", () => {
   });
 
   it("links sessions to their screen and has a back button", () => {
+    const screen = white();
     expect(screen.querySelector(".session a")?.getAttribute("href")).toBe(
       "#/white/newer",
     );
@@ -143,21 +156,23 @@ describe("group screen", () => {
 
 describe("session screen", () => {
   it("opens the session with its sections", () => {
-    const screen = screenFor(
-      { screen: "session", groupId: "white", sessionId: "newer" },
-      data,
-    );
+    const screen = show({
+      screen: "session",
+      groupId: "white",
+      sessionId: "newer",
+    });
     expect(screen.querySelector("h1")?.textContent).toBe("Newer");
     expect(texts(screen, ".sections .name")).toEqual(["Warm Up", "Main Set"]);
     expect(screen.querySelector(".back")?.getAttribute("href")).toBe("#/white");
   });
 
   it("shows the group's list for a session that doesn't parse", () => {
-    const screen = screenFor(
-      { screen: "session", groupId: "white", sessionId: "broken" },
-      data,
-    );
-    expect(screen.classList).toContain("group");
+    const screen = show({
+      screen: "session",
+      groupId: "white",
+      sessionId: "broken",
+    });
+    expect(screen.querySelector("main")?.classList).toContain("group");
   });
 });
 
@@ -169,42 +184,35 @@ describe("unknown links", () => {
       'White squad has no session called "gone"',
     ],
   ] as const)("%j says it isn't there", (route, message) => {
-    const screen = screenFor(route, data);
+    const screen = show(route);
     expect(screen.querySelector("h1")?.textContent).toBe("Not found");
     expect(screen.textContent).toContain(message);
   });
 });
 
-describe("startApp", () => {
-  let root: HTMLElement;
-  beforeEach(() => {
-    root = document.createElement("div");
-    document.body.append(root);
-  });
-  afterEach(() => {
-    root.remove();
-    window.location.hash = "";
-  });
-
+describe("App", () => {
   async function goTo(hash: string) {
-    window.location.hash = hash;
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await act(async () => {
+      window.location.hash = hash;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
   }
 
   it("shows the screen in the hash when it starts, so a refresh stays put", () => {
     window.location.hash = "#/orange";
-    startApp(root, data);
-    expect(root.querySelector("h1")?.textContent).toBe("Orange squad");
+    const { container } = render(<App data={data} />);
+    expect(container.querySelector("h1")?.textContent).toBe("Orange squad");
   });
 
   it("follows the hash as it changes", async () => {
-    startApp(root, data);
+    const { container } = render(<App data={data} />);
+    const heading = () => container.querySelector("h1")?.textContent;
     await goTo("#/");
-    expect(root.querySelector("h1")?.textContent).toBe("Swim Session Manager");
+    expect(heading()).toBe("Swim Session Manager");
     await goTo("#/white");
-    expect(root.querySelector("h1")?.textContent).toBe("White squad");
+    expect(heading()).toBe("White squad");
     await goTo("#/white/older");
-    expect(root.querySelector("h1")?.textContent).toBe("Older");
+    expect(heading()).toBe("Older");
   });
 });
 
