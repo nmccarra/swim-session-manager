@@ -7,9 +7,9 @@ import {
   elapsedSeconds,
   nextRep,
   nextSection,
-  pause,
-  resume,
+  restartRep,
   start,
+  stop,
 } from "../../timer/engine";
 import { useTimer } from "./useTimer";
 
@@ -79,18 +79,21 @@ describe("useTimer", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("stands still while paused and carries on after resume", () => {
+  it("stops the loop and freezes the clock when stopped, and restarts from zero", () => {
     const { result } = renderHook(() => useTimer(timeline));
     act(() => result.current.act(start));
     wait(10);
-    act(() => result.current.act(pause));
+    act(() => result.current.act(stop));
     expect(vi.getTimerCount()).toBe(0);
     wait(30);
-    act(() => result.current.act(resume));
+    expect(
+      elapsedSeconds(result.current.state, result.current.now),
+    ).toBeCloseTo(10, 1);
+    act(() => result.current.act(restartRep));
     wait(5);
     expect(
       elapsedSeconds(result.current.state, result.current.now),
-    ).toBeCloseTo(15, 1);
+    ).toBeCloseTo(5, 1);
   });
 
   it("catches up before an action, so a late press still counts reps", () => {
@@ -98,7 +101,7 @@ describe("useTimer", () => {
     act(() => result.current.act(start));
     // No frames run, as when the tab is hidden: the next action catches up first.
     vi.setSystemTime(Date.now() + 65_000);
-    act(() => result.current.act(pause));
+    act(() => result.current.act(stop));
     expect(result.current.state.repIndex).toBe(1);
     expect(
       elapsedSeconds(result.current.state, result.current.now),

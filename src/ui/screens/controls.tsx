@@ -1,17 +1,19 @@
 /**
  * The runner's buttons. Each one runs a single engine action through useTimer,
  * which stores the new state so the screen redraws.
+ *
+ * Stop freezes the clock. There is no resume: from stopped, the coach picks
+ * restart rep, restart section, or another section, and it starts straight away.
  */
 import {
   currentRep,
   nextRep,
   nextSection,
-  pause,
   previousSection,
   restartRep,
   restartSection,
-  resume,
   start,
+  stop,
 } from "../../timer/engine";
 import type { ControlsProps } from "../types";
 
@@ -29,13 +31,13 @@ export function Controls({ state, act }: ControlsProps) {
           </button>
         )}
         {status === "running" && (
-          <button class="primary" type="button" onClick={() => act(pause)}>
-            Pause
+          <button class="primary stop" type="button" onClick={() => act(stop)}>
+            Stop
           </button>
         )}
-        {status === "paused" && (
-          <button class="primary" type="button" onClick={() => act(resume)}>
-            Resume
+        {status === "stopped" && (
+          <button class="primary" type="button" onClick={() => act(restartRep)}>
+            Restart rep
           </button>
         )}
         {status === "running" && noInterval && (
@@ -45,15 +47,15 @@ export function Controls({ state, act }: ControlsProps) {
         )}
       </div>
       <div class="section-controls">
+        {status === "running" && (
+          <button type="button" onClick={() => act(restartRep)}>
+            Restart rep
+          </button>
+        )}
         {status !== "ready" && (
-          <>
-            <button type="button" onClick={() => act(restartRep)}>
-              Restart rep
-            </button>
-            <button type="button" onClick={() => act(restartSection)}>
-              Restart section
-            </button>
-          </>
+          <button type="button" onClick={() => act(restartSection)}>
+            Restart section
+          </button>
         )}
         <button
           type="button"
