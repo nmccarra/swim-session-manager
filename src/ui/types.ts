@@ -104,9 +104,18 @@ export interface RepViewProps {
 export interface SectionCompleteProps {
   state: TimerState;
   pool?: string | undefined;
-  /** Starts the next section. */
-  onContinue: () => void;
+  /** Runs an engine action, from useTimer. */
+  act: (action: TimerAction) => void;
 }
+
+export interface ControlsProps {
+  state: TimerState;
+  /** Runs an engine action, from useTimer. */
+  act: (action: TimerAction) => void;
+}
+
+/** Keyboard shortcuts: a key, as KeyboardEvent.key gives it (" " for space), and what it does. */
+export type Shortcuts = Partial<Record<string, () => void>>;
 
 export interface SessionCompleteProps {
   timeline: SessionTimeline;
