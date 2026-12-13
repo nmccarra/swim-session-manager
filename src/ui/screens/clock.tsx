@@ -29,7 +29,7 @@ export function Clock({ state, now }: ClockProps) {
     );
   }
   // Whole seconds round up, so the last second reads 0:01 and the rep moves on at 0:00.
-  const left = formatSeconds(Math.ceil(Math.max(remaining, 0)));
+  const left = formatSeconds(Math.ceil(remaining));
   return (
     <div class="clock">
       {stopped}
