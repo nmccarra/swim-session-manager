@@ -84,6 +84,12 @@ describe("buttons", () => {
     expect(button("‹ Previous section")?.disabled).toBe(true);
   });
 
+  it("puts the buttons in their own card, after the runner card", () => {
+    const { container } = showRunner();
+    expect(container.querySelector(".runner + .controls-card")).not.toBeNull();
+    expect(container.querySelector(".runner button")).toBeNull();
+  });
+
   it("has no Next rep button, even for a rep with no interval", () => {
     const { buttons, press } = showRunner();
     press("Start");

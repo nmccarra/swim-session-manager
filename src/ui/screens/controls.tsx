@@ -1,5 +1,5 @@
 /**
- * The runner's buttons. Each one runs a single engine action through useTimer,
+ * The runner's buttons, in a card of their own. Each one runs a single engine action through useTimer,
  * which stores the new state so the screen redraws.
  *
  * Stop freezes the clock. There is no resume: from stopped, the coach picks
@@ -39,7 +39,7 @@ export function Controls({ states, act }: ControlsProps) {
     (state) => nextRepInSection(state) === undefined,
   );
   return (
-    <div class="controls">
+    <div class="controls controls-card">
       <div class="main-controls">
         {status === "ready" && (
           <button class="primary" type="button" onClick={() => act(start)}>

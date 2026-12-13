@@ -221,6 +221,31 @@ ol.sections li {
   font-weight: 600;
 }
 
+/*
+ * Controls card: the runner's buttons in a card of their own, centred. Below
+ * the runner, or beside it on a single-lane runner in landscape.
+ */
+.controls-card {
+  margin-top: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+.controls-card .main-controls,
+.controls-card .section-controls {
+  justify-content: center;
+}
+
+.controls-card .main-controls > button {
+  flex: 0 1 16rem;
+}
+
+.controls-card .section-controls > button {
+  flex: 0 1 11rem;
+}
+
 /* Notes panel: a second card below the runner. Long notes wrap. */
 .notes-panel {
   display: flex;
@@ -445,12 +470,8 @@ button.primary.stop {
   opacity: 0.3;
 }
 
-/* The shared buttons in one row under the lanes. */
-.runner.lanes .controls {
-  flex-direction: row;
-}
-
-.runner.lanes .main-controls > button {
+/* With lanes, the card sits under the lanes: rep buttons on one row, section buttons on the next. */
+.runner-layout.lanes .main-controls > button {
   flex: 0 1 14rem;
 }
 
@@ -463,19 +484,29 @@ button.primary.stop {
     max-width: 72rem;
   }
 
-  .runner.ready,
-  .runner.running,
-  .runner.stopped {
+  /* One lane: the runner card on the left, the controls card on the right. */
+  .runner-layout:not(.lanes) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem);
-    column-gap: 1.5rem;
+    column-gap: 0.75rem;
     align-items: start;
   }
 
-  /* Lanes keep their controls below the panels, not beside them. */
-  .runner.lanes {
-    display: flex;
-    align-items: stretch;
+  .runner-layout:not(.lanes) .controls-card {
+    margin-top: 0;
+  }
+
+  /* Lanes: all the buttons on one centred row, so they fit on screen under the lanes. */
+  .runner-layout.lanes .controls,
+  .runner-layout.lanes .main-controls,
+  .runner-layout.lanes .section-controls {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+
+  .runner-layout.lanes .controls button {
+    flex: 0 1 10rem;
   }
 }
 
@@ -494,8 +525,15 @@ button.primary.stop {
     display: none;
   }
 
-  .runner {
+  .runner,
+  .controls-card {
     padding: 1rem;
+  }
+
+  /* Narrow screens: buttons fill the card's width in rows, as before the card. */
+  .controls-card .main-controls > button,
+  .controls-card .section-controls > button {
+    flex: 1 1 8rem;
   }
 
   .runner .label {
