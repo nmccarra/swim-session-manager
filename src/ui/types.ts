@@ -119,6 +119,10 @@ export interface SectionCompleteProps {
   act: (action: TimerAction) => void;
 }
 
+export interface NotesProps {
+  state: TimerState;
+}
+
 export interface ControlsProps {
   state: TimerState;
   /** Runs an engine action, from useTimer. */
