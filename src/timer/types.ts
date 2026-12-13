@@ -25,3 +25,6 @@ export interface TimerState {
 
 /** The colour of the interval digits: normal from 0:10 up, amber from 0:09 to 0:06, red from 0:05 down. */
 export type DigitColour = "normal" | "amber" | "red";
+
+/** An engine action, such as stop or nextSection: the state and the time in, the next state out. */
+export type TimerAction = (state: TimerState, now: number) => TimerState;

@@ -13,6 +13,10 @@
  *   screen was asleep.
  *
  * Reps with no interval, and a timer that isn't running, never beep.
+ *
+ * With lanes, the long beep plays when any lane's time runs out, and the 5,
+ * 4, 3, 2, 1 beeps follow only the first lane, so overlapping countdowns
+ * don't blur together.
  */
 import { useEffect, useRef } from "preact/hooks";
 import { currentRep, remainingSeconds } from "../../timer/engine";
@@ -22,7 +26,7 @@ import type { BeepMoment } from "../types";
 
 const BEEP_AT = [5, 4, 3, 2, 1];
 
-export function useBeeps(state: TimerState, now: number): void {
+export function useBeeps(states: readonly TimerState[], now: number): void {
   // Sound only plays after a tap or key press, so unlock it on the first one.
   useEffect(() => {
     window.addEventListener("pointerdown", unlockAudio);
@@ -33,18 +37,25 @@ export function useBeeps(state: TimerState, now: number): void {
     };
   }, []);
 
-  // The last draw, to compare with.
-  const previous = useRef<BeepMoment | undefined>(undefined);
+  // The last draw, one moment per lane, to compare with.
+  const previous = useRef<BeepMoment[] | undefined>(undefined);
   // No dependency list: runs after every draw.
   useEffect(() => {
-    const before = previous.current;
-    const current = momentOf(state, now);
-    previous.current = current;
-    if (before === undefined) return;
-    if (timeRanOut(before, state)) {
-      longBeep();
-      return;
-    }
+    const befores = previous.current;
+    const currents = states.map((state) => momentOf(state, now));
+    previous.current = currents;
+    if (befores === undefined) return;
+    const ranOut = states.map((state, lane) => {
+      const before = befores[lane];
+      return before !== undefined && timeRanOut(before, state);
+    });
+    if (ranOut.includes(true)) longBeep();
+    // The countdown follows the first lane. When its own time has just run
+    // out, the next rep's first second isn't a countdown beep, even if that
+    // rep is 5 seconds or shorter.
+    const before = befores[0];
+    const current = currents[0];
+    if (ranOut[0] || before === undefined || current === undefined) return;
     const changed =
       current.secondsLeft !== before.secondsLeft ||
       current.repStartedAt !== before.repStartedAt;
