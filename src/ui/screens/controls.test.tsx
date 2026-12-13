@@ -37,6 +37,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const repDots = ".dots.green";
+
 /** Moves the fake clock on. The screen updates once a frame (16ms), so tests read it mid-second. */
 function wait(seconds: number) {
   act(() => {
@@ -48,6 +50,8 @@ function showRunner() {
   const { container } = render(<Runner timeline={timeline} />);
   const text = (selector: string) =>
     container.querySelector(selector)?.textContent;
+  const label = (selector: string) =>
+    container.querySelector(selector)?.getAttribute("aria-label");
   const button = (name: string) =>
     [...container.querySelectorAll("button")].find(
       (b) => b.textContent === name,
@@ -66,7 +70,7 @@ function showRunner() {
       fireEvent.keyDown(window, { key });
     });
   };
-  return { container, text, button, buttons, press, key };
+  return { container, text, label, button, buttons, press, key };
 }
 
 describe("buttons", () => {
@@ -118,46 +122,48 @@ describe("buttons", () => {
   });
 
   it("Restart rep from stopped starts the rep again from zero, running", () => {
-    const { container, text, press } = showRunner();
+    const { container, text, press, label } = showRunner();
     press("Next section ›");
     wait(70.5);
     press("Stop");
     press("Restart rep");
     expect(container.querySelector(".runner")?.classList).toContain("running");
-    expect(text(".rep-count")).toBe("Rep 2 of 3");
+    expect(label(repDots)).toBe("Rep 2 of 3");
     wait(5.5);
     expect(text(".digits")).toBe("0:55");
   });
 
   it("Restart section from stopped starts the first rep, running", () => {
-    const { container, text, press } = showRunner();
+    const { container, press, label } = showRunner();
     press("Next section ›");
     wait(70.5);
     press("Stop");
     press("Restart section");
     expect(container.querySelector(".runner")?.classList).toContain("running");
-    expect(text(".rep-count")).toBe("Rep 1 of 3");
+    expect(label(repDots)).toBe("Rep 1 of 3");
   });
 
   it("Restart rep starts the rep again from zero", () => {
-    const { text, press } = showRunner();
+    const { text, press, label } = showRunner();
     press("Next section ›");
     wait(70.5);
-    expect(text(".rep-count")).toBe("Rep 2 of 3");
+    expect(label(repDots)).toBe("Rep 2 of 3");
     press("Restart rep");
     wait(0.5);
-    expect(text(".rep-count")).toBe("Rep 2 of 3");
+    expect(label(repDots)).toBe("Rep 2 of 3");
     expect(text(".digits")).toBe("1:00");
   });
 
   it("Restart section goes back to the section's first rep", () => {
-    const { text, press } = showRunner();
+    const { container, text, press, label } = showRunner();
     press("Next section ›");
     wait(70.5);
+    expect(container.querySelectorAll(".dot.filled")).toHaveLength(1);
     press("Restart section");
     wait(0.5);
     expect(text(".section-name")).toBe("Main Set");
-    expect(text(".rep-count")).toBe("Rep 1 of 3");
+    expect(label(repDots)).toBe("Rep 1 of 3");
+    expect(container.querySelectorAll(".dot.filled")).toHaveLength(0);
     expect(text(".digits")).toBe("1:00");
   });
 
@@ -181,13 +187,13 @@ describe("buttons", () => {
   });
 
   it("can repeat a section from section complete", () => {
-    const { text, press } = showRunner();
+    const { text, press, label } = showRunner();
     press("Next section ›");
     wait(180.5);
     expect(text("h2")).toBe("Main Set complete");
     press("Repeat Main Set");
     expect(text(".section-name")).toBe("Main Set");
-    expect(text(".rep-count")).toBe("Rep 1 of 3");
+    expect(label(repDots)).toBe("Rep 1 of 3");
   });
 });
 
