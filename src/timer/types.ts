@@ -23,5 +23,5 @@ export interface TimerState {
   stoppedAt?: number;
 }
 
-/** The colour of the interval digits: normal at 10 seconds or more left, amber below 10, red below 3. */
+/** The colour of the interval digits: normal from 0:10 up, amber from 0:09 to 0:06, red from 0:05 down. */
 export type DigitColour = "normal" | "amber" | "red";
