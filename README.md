@@ -2,7 +2,9 @@
 
 Poolside interval timer that runs swim sessions section by section.
 
-**Open it:** https://nmccarra.github.io/swim-session-manager/ (on an iPad, open it in Safari, then Share → Add to Home Screen).
+**Open it:** https://claude.ai/artifact/2mhTCoHQr6cgB4UadYT3RN, a private Claude artifact (see [Publishing](#publishing)). On an iPad, sign in to claude.ai in Safari, open the artifact's link, then Share → Add to Home Screen.
+
+The repository is private, and the app isn't hosted anywhere public, because the build includes every session.
 
 Built with TypeScript, Preact and Vite. The whole app, sessions included, builds into one HTML file.
 
@@ -42,18 +44,23 @@ npm run check:build  # checks dist/ holds only that file, with nothing loaded fr
 npm run preview      # serve the build locally
 ```
 
-The JavaScript, CSS and every session are inlined into `dist/index.html`, so it runs on its own: from GitHub Pages, opened from the Files app, or as a Claude artifact. Once loaded it needs no network.
+The JavaScript, CSS and every session are inlined into `dist/index.html`, so it runs on its own: as a Claude artifact, or opened from the Files app. Once loaded it needs no network.
 
 ## Adding a session
 
 1. Add a YAML file to the group's folder under `resources/sessions`, for example `resources/sessions/white/2026-12-11-threshold.yaml`. A new folder makes a new group; `resources/groups.yaml` sets group names and order.
 2. Write the session in the format described in the design doc (copying an existing session is the easiest start). Set `session_date` to the day it's scheduled; the newest is listed first.
 3. Open a pull request. CI parses every session file, and a mistake fails the check with a message naming the section and set, for example `Main Set, set 2: interval '4:5' is not mm:ss`.
-4. Merge it. The site republishes within a couple of minutes; close and reopen the app to load it.
+4. Merge it, then republish the artifact (below). Open pages switch to the new version the next time they're idle; or close and reopen the app.
 
 This can all be done in Safari on github.com: Add file → Create new file, then Commit changes on a new branch.
 
 ## Publishing
 
-- **GitHub Pages:** `.github/workflows/pages.yml` builds and publishes on every merge to `main`, and can be run by hand from the Actions tab (Deploy to GitHub Pages → Run workflow).
-- **Claude artifact:** run `npm run build` and publish `dist/index.html` as an artifact in the Claude app. It is the whole app in one file, so it works as is.
+The app is published as a **Claude artifact**: run `npm run build` on a clean checkout of `main` and publish `dist/index.html` to the existing artifact, slug `0e56cb38-e6e1-4236-a1f6-2681ea5abc0d` (in Claude Code: "republish the swim app"). It is the whole app in one file, so it works as is, and republishing keeps the same link.
+
+- **Who can see it:** only its owner, until shared from the artifact's page on claude.ai. Keep it private or share with named people only, since it contains the sessions.
+- **In the artifact's frame:** the page runs in a sandboxed frame on claude.ai. Beeps start from the tap on Start, so they should play. Keeping the screen awake may be blocked there; if the iPad dims mid-session, set Settings → Display & Brightness → Auto-Lock → Never while using it.
+- **Without Claude:** AirDrop or save `dist/index.html` to the iPad's Files app and open it from there. Copy it again whenever sessions change.
+
+GitHub Pages was used briefly and turned off: on a free plan it only works from a public repository.
