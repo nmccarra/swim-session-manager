@@ -228,7 +228,7 @@ ol.sections li {
   color: var(--red);
 }
 
-.clock .remaining {
+.clock .secondary {
   font-size: 1.75rem;
   font-variant-numeric: tabular-nums;
   color: var(--muted);

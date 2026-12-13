@@ -107,7 +107,8 @@ describe("buttons", () => {
     expect(container.querySelector(".runner")?.classList).toContain("stopped");
     expect(text(".stopped-label")).toBe("Stopped");
     wait(30);
-    expect(text(".digits")).toBe("0:10");
+    expect(text(".digits")).toBe("0:50");
+    expect(text(".secondary")).toBe("0:10 elapsed");
     expect(buttons()).toEqual([
       "Restart rep",
       "Restart section",
@@ -125,7 +126,7 @@ describe("buttons", () => {
     expect(container.querySelector(".runner")?.classList).toContain("running");
     expect(text(".rep-count")).toBe("Rep 2 of 3");
     wait(5.5);
-    expect(text(".digits")).toBe("0:05");
+    expect(text(".digits")).toBe("0:55");
   });
 
   it("Restart section from stopped starts the first rep, running", () => {
@@ -146,7 +147,7 @@ describe("buttons", () => {
     press("Restart rep");
     wait(0.5);
     expect(text(".rep-count")).toBe("Rep 2 of 3");
-    expect(text(".digits")).toBe("0:00");
+    expect(text(".digits")).toBe("1:00");
   });
 
   it("Restart section goes back to the section's first rep", () => {
@@ -157,7 +158,7 @@ describe("buttons", () => {
     wait(0.5);
     expect(text(".section-name")).toBe("Main Set");
     expect(text(".rep-count")).toBe("Rep 1 of 3");
-    expect(text(".digits")).toBe("0:00");
+    expect(text(".digits")).toBe("1:00");
   });
 
   it("moves back and forward between sections, starting each straight away", () => {
