@@ -3,9 +3,9 @@
  */
 import type { SessionTimeline } from "../session/types";
 
-/** Where the timer is: waiting, swimming, paused, or stopped at the end of a section or the session. */
+/** Where the timer is: waiting, swimming, stopped by the coach, or done with a section or the session. */
 export type TimerStatus =
-  "ready" | "running" | "paused" | "sectionComplete" | "sessionComplete";
+  "ready" | "running" | "stopped" | "sectionComplete" | "sessionComplete";
 
 /** Everything the timer knows. Engine functions take one and return the next. */
 export interface TimerState {
@@ -17,10 +17,10 @@ export interface TimerState {
   repIndex: number;
   /** What the timer is doing. */
   status: TimerStatus;
-  /** When the current rep started, in ms. Moved forward by the length of each pause. */
+  /** When the current rep started, in ms. */
   repStartedAt: number;
-  /** When the timer was paused, in ms. Only set while paused. */
-  pausedAt?: number;
+  /** When the timer was stopped, in ms, so the clock shows where it stopped. Only set while stopped. */
+  stoppedAt?: number;
 }
 
 /** The colour of the interval digits: normal at 10 seconds or more left, amber below 10, red below 3. */
