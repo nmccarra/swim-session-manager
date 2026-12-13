@@ -30,19 +30,39 @@ export function useTimer(timeline: SessionTimeline): TimerHandle {
   }));
   const running = snapshot.state.status === "running";
 
+  // Runs after the first draw, then again only when the timer starts or
+  // stops running (the [running] at the end).
   useEffect(() => {
     if (!running) return;
-    let frame = window.requestAnimationFrame(function onFrame() {
+
+    // The frame the browser will call onFrame for next. Kept so it can be cancelled.
+    let pendingFrame: number;
+
+    // Called by the browser just before each screen refresh: move the timer
+    // on to now and save it (which redraws the screen), then ask to be called
+    // again at the next refresh.
+    function onFrame() {
       const now = Date.now();
-      setSnapshot(({ state }) => ({ state: tick(state, now), now }));
-      frame = window.requestAnimationFrame(onFrame);
-    });
-    return () => window.cancelAnimationFrame(frame);
+      setSnapshot((saved) => ({ state: tick(saved.state, now), now }));
+      pendingFrame = window.requestAnimationFrame(onFrame);
+    }
+
+    // Ask for the first frame; from then on, each frame asks for the next.
+    pendingFrame = window.requestAnimationFrame(onFrame);
+
+    // When the timer stops running or the screen closes, cancel the waiting
+    // frame. onFrame isn't called again, so the loop ends.
+    return () => window.cancelAnimationFrame(pendingFrame);
   }, [running]);
 
+  // Made once and kept (the [] at the end), so buttons get the same function on every draw.
   const act = useCallback((action: TimerAction) => {
     const now = Date.now();
-    setSnapshot(({ state }) => ({ state: action(tick(state, now), now), now }));
+    // Catch up first (tick), then run the button's action at the same moment.
+    setSnapshot((saved) => ({
+      state: action(tick(saved.state, now), now),
+      now,
+    }));
   }, []);
 
   return { state: snapshot.state, now: snapshot.now, act };
