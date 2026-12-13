@@ -106,7 +106,9 @@ describe("notes panel", () => {
 
   it("sits below the main card, which no longer lists notes", () => {
     const { container } = showRunner();
-    expect(container.querySelector(".runner + .notes-panel")).not.toBeNull();
+    expect(
+      container.querySelector(".runner-layout + .notes-panel"),
+    ).not.toBeNull();
     expect(container.querySelector(".runner li")).toBeNull();
   });
 });

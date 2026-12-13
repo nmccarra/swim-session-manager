@@ -1,6 +1,7 @@
 /**
  * The section runner: the rep being swum, its interval clock in large digits,
- * and what comes next, with the coaching notes in a panel below. Runs one
+ * and what comes next, with the buttons in a card of their own beside or below
+ * it and the coaching notes in a card below. Runs one
  * section at a time, stopping on a section complete screen between sections.
  * Space, left and right arrow are shortcuts for start/stop, previous and next
  * section.
@@ -57,34 +58,38 @@ export function Runner({ timeline, pool }: RunnerProps) {
       if (states.length === 1) {
         return (
           <>
-            <section class={`runner ${status}`}>
-              <RepView state={first} now={now} pool={pool} />
+            <div class={`runner-layout ${status}`}>
+              <section class={`runner ${status}`}>
+                <RepView state={first} now={now} pool={pool} />
+              </section>
               <Controls states={states} act={act} />
-            </section>
+            </div>
             <Notes states={states} />
           </>
         );
       }
       return (
         <>
-          <section class={`runner ${status} lanes lanes-${states.length}`}>
-            <h2 class="section-name">
-              {first.timeline.sections[first.sectionIndex]?.name}
-            </h2>
-            <div class="lane-panels">
-              {states.map((state, lane) => (
-                <RepView
-                  key={lane}
-                  state={state}
-                  now={now}
-                  pool={pool}
-                  asLane
-                  onNextRep={() => actOn(lane, nextRep)}
-                />
-              ))}
-            </div>
+          <div class={`runner-layout ${status} lanes`}>
+            <section class={`runner ${status} lanes lanes-${states.length}`}>
+              <h2 class="section-name">
+                {first.timeline.sections[first.sectionIndex]?.name}
+              </h2>
+              <div class="lane-panels">
+                {states.map((state, lane) => (
+                  <RepView
+                    key={lane}
+                    state={state}
+                    now={now}
+                    pool={pool}
+                    asLane
+                    onNextRep={() => actOn(lane, nextRep)}
+                  />
+                ))}
+              </div>
+            </section>
             <Controls states={states} act={act} />
-          </section>
+          </div>
           <Notes states={states} />
         </>
       );
