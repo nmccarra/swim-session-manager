@@ -11,15 +11,18 @@ export function RepView({ state, now, pool }: RepViewProps) {
   const rep = currentRep(state);
   if (!section || !rep) return null;
   const next = nextRepInSection(state);
+  // In rounds, the green circles count the reps of one round; otherwise the reps of the section.
+  const repsShown = rep.round?.repsPerRound ?? section.reps.length;
+  const repNumber = rep.round?.repInRound ?? state.repIndex + 1;
   return (
     <>
       <header class="progress">
         <span class="section-name">{section.name}</span>
         <RepDots
-          total={section.reps.length}
-          done={state.repIndex}
+          total={repsShown}
+          done={repNumber - 1}
           colour="green"
-          label={`Rep ${state.repIndex + 1} of ${section.reps.length}`}
+          label={`Rep ${repNumber} of ${repsShown}`}
         />
         {rep.round && (
           <RepDots
