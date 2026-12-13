@@ -88,13 +88,15 @@ export function digitColour(secondsRemaining: number): DigitColour {
  * complete after a section's last rep. A rep with no interval never runs out.
  */
 export function tick(state: TimerState, now: number): TimerState {
-  let next = state;
+  let updatedTimerState = state;
   for (;;) {
-    const interval = currentRep(next)?.interval;
-    if (next.status !== "running" || interval === undefined) return next;
-    const endsAt = next.repStartedAt + interval * 1000;
-    if (now < endsAt) return next;
-    next = advanceRep(next, endsAt);
+    const interval = currentRep(updatedTimerState)?.interval;
+    if (updatedTimerState.status !== "running" || interval === undefined) {
+      return updatedTimerState;
+    }
+    const endsAt = updatedTimerState.repStartedAt + interval * 1000;
+    if (now < endsAt) return updatedTimerState;
+    updatedTimerState = advanceRep(updatedTimerState, endsAt);
   }
 }
 
