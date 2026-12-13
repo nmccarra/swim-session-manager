@@ -283,11 +283,11 @@ ol.sections li {
 }
 
 /*
- * Warning flash while running: the digits blink, and a tint covering the
- * whole screen flashes with them. Amber once a second, red twice a second
- * (well under the three flashes a second that can trigger seizures).
- * Each cycle is on for the first half and off for the second; it starts
- * as the colour changes, so it keeps step with the seconds.
+ * Warning blink while running: the digits dim for the second half of each
+ * cycle. Amber once a second, red twice a second (under the three flashes a
+ * second that can trigger seizures). Only the digits blink, never the whole
+ * screen. The cycle starts as the colour changes, so it keeps step with the
+ * seconds.
  */
 .clock .digits.flashing {
   animation: blink 1s steps(1, end) infinite;
@@ -297,43 +297,15 @@ ol.sections li {
   animation-duration: 0.5s;
 }
 
-.screen-flash {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-  opacity: 0;
-  animation: screen-flash 1s steps(1, end) infinite;
-}
-
-.screen-flash.amber {
-  background: var(--amber);
-}
-
-.screen-flash.red {
-  background: var(--red);
-  animation-duration: 0.5s;
-}
-
 @keyframes blink {
   50% {
     opacity: 0.25;
   }
 }
 
-@keyframes screen-flash {
-  0% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
-/* People who ask their device for less motion keep the colours, without the flashing. */
+/* People who ask their device for less motion keep the colours, without the blinking. */
 @media (prefers-reduced-motion: reduce) {
-  .clock .digits.flashing,
-  .screen-flash {
+  .clock .digits.flashing {
     animation: none;
   }
 }
