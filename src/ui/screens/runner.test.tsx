@@ -68,7 +68,7 @@ describe("Runner", () => {
     expect(text(".round")).toBe("Round 1 of 2");
     expect(text(".notes li")).toBe("Hold race pace");
     expect(text(".digits")).toBe("1:00");
-    expect(text(".secondary")).toBe("0:00 elapsed");
+    expect(text(".secondary")).toBe("0:00");
     expect(text(".next")).toMatch(/^Next: /);
   });
 
@@ -77,7 +77,7 @@ describe("Runner", () => {
     press("Start");
     wait(12.5);
     expect(text(".digits")).toBe("0:48");
-    expect(text(".secondary")).toBe("0:12 elapsed");
+    expect(text(".secondary")).toBe("0:12");
   });
 
   it("colours the digits amber under 10 seconds left and red under 3", () => {
@@ -99,7 +99,7 @@ describe("Runner", () => {
     expect(text(".rep-count")).toBe("Rep 2 of 2");
     expect(text(".round")).toBe("Round 2 of 2");
     expect(text(".digits")).toBe("0:59");
-    expect(text(".secondary")).toBe("0:01 elapsed");
+    expect(text(".secondary")).toBe("0:01");
     expect(text(".next")).toBe("Last rep of Main Set (200m)");
   });
 
