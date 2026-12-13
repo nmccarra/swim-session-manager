@@ -71,7 +71,7 @@ describe("Runner", () => {
     expect(text(".section-name")).toBe("Main Set");
     expect(label(repDots)).toBe("Rep 1 of 1");
     expect(label(roundDots)).toBe("Round 1 of 2");
-    expect(text(".notes li")).toBe("Hold race pace");
+    expect(text(".notes-panel li")).toBe("Hold race pace");
     expect(text(".digits")).toBe("1:00");
     expect(text(".secondary")).toBe("0:00");
     expect(text(".next")).toMatch(/^Next: /);
