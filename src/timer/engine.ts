@@ -86,18 +86,21 @@ export function digitColour(secondsRemaining: number): DigitColour {
  * Overshoot carries into the next rep, so no time is lost even if ticks are
  * late, such as after the tab was in the background. Stops on section
  * complete after a section's last rep. A rep with no interval never runs out.
+ *
+ * If the current rep has ended, tick moves to the next rep and checks again,
+ * so several reps that ended while the screen was asleep are all caught up.
  */
 export function tick(state: TimerState, now: number): TimerState {
-  let updatedTimerState = state;
-  for (;;) {
-    const interval = currentRep(updatedTimerState)?.interval;
-    if (updatedTimerState.status !== "running" || interval === undefined) {
-      return updatedTimerState;
-    }
-    const endsAt = updatedTimerState.repStartedAt + interval * 1000;
-    if (now < endsAt) return updatedTimerState;
-    updatedTimerState = advanceRep(updatedTimerState, endsAt);
-  }
+  const endsAt = repEndsAt(state);
+  if (endsAt === undefined || now < endsAt) return state;
+  return tick(advanceRep(state, endsAt), now);
+}
+
+/** When the current rep's interval runs out, in ms; undefined if it can't run out (not running, or no interval). */
+function repEndsAt(state: TimerState): number | undefined {
+  const interval = currentRep(state)?.interval;
+  if (state.status !== "running" || interval === undefined) return undefined;
+  return state.repStartedAt + interval * 1000;
 }
 
 // ---------------------------------------------------------------------------
