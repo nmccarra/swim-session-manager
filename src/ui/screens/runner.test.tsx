@@ -67,17 +67,17 @@ describe("Runner", () => {
     expect(text(".rep-count")).toBe("Rep 1 of 2");
     expect(text(".round")).toBe("Round 1 of 2");
     expect(text(".notes li")).toBe("Hold race pace");
-    expect(text(".digits")).toBe("0:00");
-    expect(text(".remaining")).toBe("1:00 left");
+    expect(text(".digits")).toBe("1:00");
+    expect(text(".secondary")).toBe("0:00");
     expect(text(".next")).toMatch(/^Next: /);
   });
 
-  it("counts the big digits up and the time left down", () => {
+  it("counts the big digits down and the time since the send-off up", () => {
     const { text, press } = showRunner();
     press("Start");
     wait(12.5);
-    expect(text(".digits")).toBe("0:12");
-    expect(text(".remaining")).toBe("0:48 left");
+    expect(text(".digits")).toBe("0:48");
+    expect(text(".secondary")).toBe("0:12");
   });
 
   it("colours the digits amber under 10 seconds left and red under 3", () => {
@@ -98,7 +98,8 @@ describe("Runner", () => {
     wait(61.5);
     expect(text(".rep-count")).toBe("Rep 2 of 2");
     expect(text(".round")).toBe("Round 2 of 2");
-    expect(text(".digits")).toBe("0:01");
+    expect(text(".digits")).toBe("0:59");
+    expect(text(".secondary")).toBe("0:01");
     expect(text(".next")).toBe("Last rep of Main Set (200m)");
   });
 
@@ -122,7 +123,7 @@ describe("Runner", () => {
     press("Start Cool Down");
     wait(200.5);
     expect(text(".digits")).toBe("3:20");
-    expect(text(".remaining")).toBe("No interval");
+    expect(text(".secondary")).toBe("No interval");
     expect(container.querySelector(".digits")?.className).toBe("digits");
   });
 });
