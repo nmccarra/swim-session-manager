@@ -360,6 +360,11 @@ ol.sections li {
   font-size: 2rem;
 }
 
+/* Every button has the same text size, so none looks louder than the others. */
+button {
+  font-size: 1rem;
+}
+
 button.primary {
   min-height: 4rem;
   padding: 0 2rem;
@@ -367,7 +372,6 @@ button.primary {
   border-radius: 0.75rem;
   background: var(--accent);
   color: #fff;
-  font-size: 1.4rem;
   font-weight: 600;
 }
 
@@ -398,7 +402,6 @@ button.primary {
   border-radius: 0.75rem;
   background: transparent;
   color: var(--accent);
-  font-size: 1.1rem;
   font-weight: 600;
 }
 
@@ -505,8 +508,15 @@ button.primary.stop {
     justify-content: center;
   }
 
+  /* The button groups drop out of the layout, so every button gets an equal share of the row. */
+  .runner-layout.lanes .main-controls,
+  .runner-layout.lanes .section-controls {
+    display: contents;
+  }
+
   .runner-layout.lanes .controls button {
-    flex: 0 1 10rem;
+    flex: 1 1 0;
+    padding: 0 0.5rem;
   }
 }
 
