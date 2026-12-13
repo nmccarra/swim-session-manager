@@ -3,12 +3,10 @@
  * changes (a link tapped, or the browser's back button).
  */
 import { parseRoute } from "./router";
-import {
-  groupScreen,
-  homeScreen,
-  notFoundScreen,
-  sessionScreen,
-} from "./screens";
+import { groupScreen } from "./screens/group";
+import { homeScreen } from "./screens/home";
+import { notFoundScreen } from "./screens/notFound";
+import { sessionScreen } from "./screens/session";
 import type { AppData, Route } from "./types";
 
 export function startApp(root: HTMLElement, data: AppData): void {

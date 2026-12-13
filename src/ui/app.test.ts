@@ -4,7 +4,7 @@ import { fileEntries } from "../sources/files";
 import { buildGroups } from "../sources/index";
 import { screenFor, startApp } from "./app";
 import { parseRoute, routeHash } from "./router";
-import { formatDate, formatDistance } from "./screens";
+import { formatDate, formatDistance } from "./screens/shared";
 import type { AppData } from "./types";
 
 function sessionFile(title: string, date: string): string {
