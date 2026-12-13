@@ -4,11 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseSession } from "../../session/parse";
 import { sessionTimeline } from "../../session/timeline";
 import { restartRep, start, stop } from "../../timer/engine";
-import { beep, unlockAudio } from "../audio";
+import { beep, longBeep, unlockAudio } from "../audio";
 import { useBeeps } from "./useBeeps";
 import { useTimer } from "./useTimer";
 
-vi.mock("../audio", () => ({ beep: vi.fn(), unlockAudio: vi.fn() }));
+vi.mock("../audio", () => ({
+  beep: vi.fn(),
+  longBeep: vi.fn(),
+  unlockAudio: vi.fn(),
+}));
 
 const parsed = parseSession(`title: Test
 session_date: "2026-12-04"
@@ -31,6 +35,7 @@ const timeline = sessionTimeline(parsed.session);
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2026-12-04T19:30:00") });
   vi.mocked(beep).mockClear();
+  vi.mocked(longBeep).mockClear();
   vi.mocked(unlockAudio).mockClear();
 });
 afterEach(() => {
@@ -78,11 +83,35 @@ describe("useBeeps", () => {
     expect(beep).toHaveBeenCalledTimes(3);
   });
 
-  it("beeps again for the next rep", () => {
+  it("gives a long beep at 0:00 as the next rep starts, then counts down again", () => {
+    const { result } = render();
+    act(() => result.current.act(start));
+    wait(9.9);
+    expect(longBeep).not.toHaveBeenCalled();
+    wait(0.2);
+    expect(longBeep).toHaveBeenCalledTimes(1);
+    expect(beep).toHaveBeenCalledTimes(3);
+    wait(10);
+    expect(beep).toHaveBeenCalledTimes(6);
+  });
+
+  it("gives a long beep at 0:00 on the section's last rep", () => {
     const { result } = render();
     act(() => result.current.act(start));
     wait(20.1);
-    expect(beep).toHaveBeenCalledTimes(6);
+    expect(result.current.state.status).toBe("sectionComplete");
+    expect(longBeep).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives no long beep when stopped or restarted in the last second", () => {
+    const { result } = render();
+    act(() => result.current.act(start));
+    wait(9.5);
+    act(() => result.current.act(restartRep));
+    wait(9.5);
+    act(() => result.current.act(stop));
+    wait(5);
+    expect(longBeep).not.toHaveBeenCalled();
   });
 
   it("beeps again when a rep is restarted on the way down", () => {
@@ -100,6 +129,7 @@ describe("useBeeps", () => {
     act(() => result.current.act(start));
     wait(20.1);
     expect(beep).not.toHaveBeenCalled();
+    expect(longBeep).not.toHaveBeenCalled();
   });
 
   it("doesn't beep while stopped or for a rep with no interval", () => {
