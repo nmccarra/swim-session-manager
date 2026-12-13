@@ -242,11 +242,13 @@ describe("digitColour", () => {
   it.each([
     [70, "normal"],
     [10.0, "normal"],
-    [9.9, "amber"],
-    [3.0, "amber"],
-    [2.9, "red"],
+    [9.1, "normal"],
+    [9.0, "amber"],
+    [5.1, "amber"],
+    [5.0, "red"],
+    [0.1, "red"],
     [0, "red"],
-  ])("%d seconds left is %s", (seconds, colour) => {
+  ])("%s seconds left is %s", (seconds, colour) => {
     expect(digitColour(seconds)).toBe(colour);
   });
 });

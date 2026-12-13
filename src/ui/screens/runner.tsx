@@ -16,6 +16,7 @@ import {
   stop,
 } from "../../timer/engine";
 import type { TimerState } from "../../timer/types";
+import { useBeeps } from "../hooks/useBeeps";
 import { useShortcuts } from "../hooks/useShortcuts";
 import { useTimer } from "../hooks/useTimer";
 import { useWakeLock } from "../hooks/useWakeLock";
@@ -31,6 +32,7 @@ export function Runner({ timeline, pool }: RunnerProps) {
   // Keep the screen on from Start until the session is complete, including
   // while stopped and between sections, when the coach is talking.
   useWakeLock(state.status !== "ready" && state.status !== "sessionComplete");
+  useBeeps(state, now);
   useShortcuts({
     " ": () => act(startOrStop),
     ArrowLeft: () => act(previousSection),

@@ -71,10 +71,15 @@ export function remainingSeconds(
     : interval - elapsedSeconds(state, now);
 }
 
-/** Normal at 10 seconds or more left, amber below 10, red below 3. */
+/**
+ * Follows the whole seconds the big digits show (rounded up): red from 0:05
+ * down, amber from 0:09 to 0:06, normal from 0:10 up. Red starts with the
+ * first countdown beep.
+ */
 export function digitColour(secondsRemaining: number): DigitColour {
-  if (secondsRemaining < 3) return "red";
-  if (secondsRemaining < 10) return "amber";
+  const shown = Math.ceil(secondsRemaining);
+  if (shown <= 5) return "red";
+  if (shown <= 9) return "amber";
   return "normal";
 }
 
