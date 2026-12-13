@@ -18,6 +18,7 @@ import {
 import type { TimerState } from "../../timer/types";
 import { useShortcuts } from "../hooks/useShortcuts";
 import { useTimer } from "../hooks/useTimer";
+import { useWakeLock } from "../hooks/useWakeLock";
 import type { RunnerProps } from "../types";
 import { Controls } from "./controls";
 import { Notes } from "./notes";
@@ -27,6 +28,9 @@ import { SessionComplete } from "./sessionComplete";
 
 export function Runner({ timeline, pool }: RunnerProps) {
   const { state, now, act } = useTimer(timeline);
+  // Keep the screen on from Start until the session is complete, including
+  // while stopped and between sections, when the coach is talking.
+  useWakeLock(state.status !== "ready" && state.status !== "sessionComplete");
   useShortcuts({
     " ": () => act(startOrStop),
     ArrowLeft: () => act(previousSection),
