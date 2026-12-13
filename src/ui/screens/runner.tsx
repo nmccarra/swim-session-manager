@@ -16,6 +16,8 @@ import {
   stop,
 } from "../../timer/engine";
 import type { TimerState } from "../../timer/types";
+import { useBeeps } from "../hooks/useBeeps";
+import { useMuted } from "../hooks/useMuted";
 import { useShortcuts } from "../hooks/useShortcuts";
 import { useTimer } from "../hooks/useTimer";
 import { useWakeLock } from "../hooks/useWakeLock";
@@ -31,6 +33,8 @@ export function Runner({ timeline, pool }: RunnerProps) {
   // Keep the screen on from Start until the session is complete, including
   // while stopped and between sections, when the coach is talking.
   useWakeLock(state.status !== "ready" && state.status !== "sessionComplete");
+  const [muted, toggleMuted] = useMuted();
+  useBeeps(state, now, muted);
   useShortcuts({
     " ": () => act(startOrStop),
     ArrowLeft: () => act(previousSection),
@@ -46,7 +50,12 @@ export function Runner({ timeline, pool }: RunnerProps) {
         <>
           <section class={`runner ${state.status}`}>
             <RepView state={state} now={now} pool={pool} />
-            <Controls state={state} act={act} />
+            <Controls
+              state={state}
+              act={act}
+              muted={muted}
+              toggleMuted={toggleMuted}
+            />
           </section>
           <Notes state={state} />
         </>

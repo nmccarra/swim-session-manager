@@ -5,7 +5,7 @@
  * Stop freezes the clock. There is no resume: from stopped, the coach picks
  * restart rep, restart section, skip rep, or another section, and it starts
  * straight away. Skip rep is greyed out on a section's last rep, so a section
- * can't be ended by accident.
+ * can't be ended by accident. The last row turns the 3, 2, 1 beeps on and off.
  */
 import {
   currentRep,
@@ -21,7 +21,7 @@ import {
 } from "../../timer/engine";
 import type { ControlsProps } from "../types";
 
-export function Controls({ state, act }: ControlsProps) {
+export function Controls({ state, act, muted, toggleMuted }: ControlsProps) {
   const { status, sectionIndex, timeline } = state;
   const isFirstSection = sectionIndex === 0;
   const isLastSection = sectionIndex === timeline.sections.length - 1;
@@ -80,6 +80,11 @@ export function Controls({ state, act }: ControlsProps) {
         </button>
         <button type="button" onClick={() => act(nextSection)}>
           {isLastSection ? "End session" : "Next section ›"}
+        </button>
+      </div>
+      <div class="sound-controls">
+        <button type="button" aria-pressed={!muted} onClick={toggleMuted}>
+          {muted ? "Beeps off" : "Beeps on"}
         </button>
       </div>
     </div>
