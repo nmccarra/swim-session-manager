@@ -85,12 +85,19 @@ export interface Rep {
   plannedClock?: string;
 }
 
-/** Which round a rep is in: round 1 of 2 is { number: 1, total: 2 }. */
+/**
+ * Where a rep sits in its rounds: the second rep of round 1, in 2 rounds of
+ * 5 reps, is { number: 1, total: 2, repInRound: 2, repsPerRound: 5 }.
+ */
 export interface RoundPosition {
   /** Which round, counting from 1. */
   number: number;
   /** How many rounds there are. */
   total: number;
+  /** Which rep of this round, counting from 1. */
+  repInRound: number;
+  /** How many reps one round has, across all its sets. */
+  repsPerRound: number;
 }
 
 /** A section expanded into reps, with its totals. */

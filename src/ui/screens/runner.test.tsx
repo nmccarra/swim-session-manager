@@ -69,7 +69,7 @@ describe("Runner", () => {
     const { container, text, label } = showRunner();
     expect(container.querySelector(".runner")?.classList).toContain("ready");
     expect(text(".section-name")).toBe("Main Set");
-    expect(label(repDots)).toBe("Rep 1 of 2");
+    expect(label(repDots)).toBe("Rep 1 of 1");
     expect(label(roundDots)).toBe("Round 1 of 2");
     expect(text(".notes li")).toBe("Hold race pace");
     expect(text(".digits")).toBe("1:00");
@@ -101,7 +101,7 @@ describe("Runner", () => {
     const { text, press, label } = showRunner();
     press("Start");
     wait(61.5);
-    expect(label(repDots)).toBe("Rep 2 of 2");
+    expect(label(repDots)).toBe("Rep 1 of 1");
     expect(label(roundDots)).toBe("Round 2 of 2");
     expect(text(".digits")).toBe("0:59");
     expect(text(".secondary")).toBe("0:01");

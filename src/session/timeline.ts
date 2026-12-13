@@ -50,7 +50,12 @@ export function sectionTimeline(
 ): SectionTimeline {
   const reps: Rep[] = [];
   let offset = plannedStart;
-  const add = (set: SetItem, round?: RoundPosition, roundNotes?: string) => {
+  // roundOf gives the next rep's place in its round; absent outside rounds.
+  const add = (
+    set: SetItem,
+    roundOf?: () => RoundPosition,
+    roundNotes?: string,
+  ) => {
     for (let rep = 1; rep <= set.reps; rep += 1) {
       const plannedDuration = set.interval ?? defaultInterval(set.distance);
       reps.push({
@@ -59,7 +64,7 @@ export function sectionTimeline(
         notes: [roundNotes, set.notes].filter((note) => note !== undefined),
         plannedStart: offset,
         plannedDuration,
-        ...(round !== undefined && { round }),
+        ...(roundOf !== undefined && { round: roundOf() }),
         ...(set.interval !== undefined && { interval: set.interval }),
         ...(start !== undefined && {
           plannedClock: formatClock(start, offset / 60),
@@ -74,9 +79,17 @@ export function sectionTimeline(
       add(entry);
       continue;
     }
+    const repsPerRound = sum(entry.sets.map((set) => set.reps));
     for (let round = 1; round <= entry.rounds; round += 1) {
+      let repInRound = 0;
+      const roundOf = () => ({
+        number: round,
+        total: entry.rounds,
+        repInRound: (repInRound += 1),
+        repsPerRound,
+      });
       for (const set of entry.sets) {
-        add(set, { number: round, total: entry.rounds }, entry.notes);
+        add(set, roundOf, entry.notes);
       }
     }
   }
