@@ -1,8 +1,6 @@
-import { appTitle } from "./app";
+import "./style.css";
+import { loadGroups } from "./sources";
+import { startApp } from "./ui/app";
 
-const root = document.querySelector<HTMLDivElement>("#app");
-if (root) {
-  const heading = document.createElement("h1");
-  heading.textContent = appTitle;
-  root.append(heading);
-}
+const root = document.querySelector<HTMLElement>("#app");
+if (root) startApp(root, loadGroups());
