@@ -132,3 +132,38 @@ describe("Runner", () => {
     expect(container.querySelector(".digits")?.className).toBe("digits");
   });
 });
+
+describe("keeping the screen awake", () => {
+  const release = vi.fn(() => Promise.resolve());
+  const request = vi.fn(() => Promise.resolve({ release }));
+  beforeEach(() => {
+    request.mockClear();
+    release.mockClear();
+    Object.defineProperty(navigator, "wakeLock", {
+      configurable: true,
+      value: { request },
+    });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "wakeLock");
+  });
+
+  it("holds the lock from Start, through Stop and section complete, until the session is complete", async () => {
+    const { press } = showRunner();
+    expect(request).not.toHaveBeenCalled();
+    press("Start");
+    expect(request).toHaveBeenCalledTimes(1);
+    // Let the lock be granted.
+    await act(async () => {
+      await Promise.resolve();
+    });
+    press("Stop");
+    wait(0.5);
+    press("Restart rep");
+    wait(121);
+    expect(release).not.toHaveBeenCalled();
+    press("Start Cool Down");
+    press("End session");
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+});
