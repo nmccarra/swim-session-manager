@@ -268,7 +268,8 @@ ol.sections li {
 }
 
 .clock .digits {
-  font-size: clamp(6rem, 28vw, 16rem);
+  /* As big as fits: limited by the height too, so a phone on its side still shows the buttons. */
+  font-size: clamp(5rem, min(28vw, 32vh), 16rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -365,7 +366,7 @@ button.primary {
 
 .section-controls > button,
 .controls > button:not(.primary) {
-  flex: 1 1 10rem;
+  flex: 1 1 8rem;
   min-height: 3.5rem;
   padding: 0 1rem;
   border: 2px solid var(--accent);
@@ -387,4 +388,59 @@ button.primary.stop {
   color: var(--muted);
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.rep {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/*
+ * Landscape (an iPad, or a phone on its side): the rep and clock on the left,
+ * the buttons on the right, so Stop is on screen without scrolling.
+ */
+@media (orientation: landscape) and (min-width: 700px) {
+  .screen.session {
+    max-width: 72rem;
+  }
+
+  .runner.ready,
+  .runner.running,
+  .runner.stopped {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem);
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+}
+
+/* Phones: tighter spacing and a smaller page heading, so the clock and Stop fit on screen. */
+@media (max-width: 600px), (max-height: 500px) {
+  .screen.session {
+    padding-top: 0.5rem;
+  }
+
+  .screen.session h1 {
+    margin: 0.25rem 0;
+    font-size: 1.3rem;
+  }
+
+  .screen.session .meta {
+    display: none;
+  }
+
+  .runner {
+    padding: 1rem;
+  }
+
+  .runner .label {
+    font-size: 1.25rem;
+  }
+
+  .dot {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
 }

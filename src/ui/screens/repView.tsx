@@ -15,7 +15,7 @@ export function RepView({ state, now, pool }: RepViewProps) {
   const repsShown = rep.round?.repsPerRound ?? section.reps.length;
   const repNumber = rep.round?.repInRound ?? state.repIndex + 1;
   return (
-    <>
+    <div class="rep">
       <header class="progress">
         <span class="section-name">{section.name}</span>
         <RepDots
@@ -40,6 +40,6 @@ export function RepView({ state, now, pool }: RepViewProps) {
           ? `Next: ${next.label}`
           : `Last rep of ${section.name} (${formatDistance(section.distance, pool)})`}
       </p>
-    </>
+    </div>
   );
 }
