@@ -2,7 +2,7 @@
 
 Poolside interval timer that runs swim sessions section by section.
 
-**Open it:** the app is a private Claude artifact (see [Publishing](#publishing)). On an iPad, sign in to claude.ai in Safari, open the artifact's link, then Share → Add to Home Screen.
+**Open it:** https://claude.ai/artifact/2mhTCoHQr6cgB4UadYT3RN, a private Claude artifact (see [Publishing](#publishing)). On an iPad, sign in to claude.ai in Safari, open the artifact's link, then Share → Add to Home Screen.
 
 The repository is private, and the app isn't hosted anywhere public, because the build includes every session.
 
@@ -57,7 +57,7 @@ This can all be done in Safari on github.com: Add file → Create new file, then
 
 ## Publishing
 
-The app is published as a **Claude artifact**: run `npm run build` on a clean checkout of `main` and publish `dist/index.html` to the existing artifact (in Claude Code: "republish the swim app"). It is the whole app in one file, so it works as is, and republishing keeps the same link.
+The app is published as a **Claude artifact**: run `npm run build` on a clean checkout of `main` and publish `dist/index.html` to the existing artifact, slug `0e56cb38-e6e1-4236-a1f6-2681ea5abc0d` (in Claude Code: "republish the swim app"). It is the whole app in one file, so it works as is, and republishing keeps the same link.
 
 - **Who can see it:** only its owner, until shared from the artifact's page on claude.ai. Keep it private or share with named people only, since it contains the sessions.
 - **In the artifact's frame:** the page runs in a sandboxed frame on claude.ai. Beeps start from the tap on Start, so they should play. Keeping the screen awake may be blocked there; if the iPad dims mid-session, set Settings → Display & Brightness → Auto-Lock → Never while using it.
