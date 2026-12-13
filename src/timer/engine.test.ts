@@ -15,6 +15,7 @@ import {
   remainingSeconds,
   restartRep,
   restartSection,
+  skipRep,
   start,
   stop,
   tick,
@@ -122,6 +123,40 @@ describe("a rep with no interval", () => {
     const stopped = stop(start(ready, s(0)), s(10));
     expect(nextRep(stopped, s(20))).toBe(stopped);
     expect(nextRep(ready, s(20))).toBe(ready);
+  });
+});
+
+describe("skipping a rep", () => {
+  const ready = timerFor([set(3, 50, 60)]);
+
+  it("starts the next rep now while running", () => {
+    const skipped = skipRep(tick(start(ready, s(0)), s(20)), s(20));
+    expect(at(skipped)).toEqual(["running", 0, 1]);
+    expect(elapsedSeconds(skipped, s(25))).toBe(5);
+  });
+
+  it("starts the next rep running from stopped", () => {
+    const stopped = stop(start(ready, s(0)), s(20));
+    const skipped = skipRep(stopped, s(50));
+    expect(at(skipped)).toEqual(["running", 0, 1]);
+    expect(skipped).not.toHaveProperty("stoppedAt");
+    expect(elapsedSeconds(skipped, s(55))).toBe(5);
+  });
+
+  it("works on reps with no interval too", () => {
+    const noInterval = timerFor([set(2, 100)]);
+    expect(at(skipRep(start(noInterval, s(0)), s(10)))).toEqual([
+      "running",
+      0,
+      1,
+    ]);
+  });
+
+  it("does nothing on the section's last rep, or before starting", () => {
+    const last = tick(start(ready, s(0)), s(125));
+    expect(at(last)).toEqual(["running", 0, 2]);
+    expect(skipRep(last, s(125))).toBe(last);
+    expect(skipRep(ready, s(0))).toBe(ready);
   });
 });
 

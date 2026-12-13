@@ -3,15 +3,19 @@
  * which stores the new state so the screen redraws.
  *
  * Stop freezes the clock. There is no resume: from stopped, the coach picks
- * restart rep, restart section, or another section, and it starts straight away.
+ * restart rep, restart section, skip rep, or another section, and it starts
+ * straight away. Skip rep is greyed out on a section's last rep, so a section
+ * can't be ended by accident.
  */
 import {
   currentRep,
   nextRep,
+  nextRepInSection,
   nextSection,
   previousSection,
   restartRep,
   restartSection,
+  skipRep,
   start,
   stop,
 } from "../../timer/engine";
@@ -22,6 +26,7 @@ export function Controls({ state, act }: ControlsProps) {
   const isFirstSection = sectionIndex === 0;
   const isLastSection = sectionIndex === timeline.sections.length - 1;
   const noInterval = currentRep(state)?.interval === undefined;
+  const isLastRep = nextRepInSection(state) === undefined;
   return (
     <div class="controls">
       <div class="main-controls">
@@ -50,6 +55,15 @@ export function Controls({ state, act }: ControlsProps) {
         {status === "running" && (
           <button type="button" onClick={() => act(restartRep)}>
             Restart rep
+          </button>
+        )}
+        {status !== "ready" && (
+          <button
+            type="button"
+            disabled={isLastRep}
+            onClick={() => act(skipRep)}
+          >
+            Skip rep
           </button>
         )}
         {status !== "ready" && (
