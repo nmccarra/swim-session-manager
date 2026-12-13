@@ -2,6 +2,7 @@
 import { currentRep } from "../../timer/engine";
 import { isFinished } from "../../timer/lanes";
 import type { NotesProps } from "../types";
+import { NoteList } from "./noteList";
 
 /**
  * The current rep's notes (the round's, then the set's), then the section's
@@ -49,15 +50,5 @@ export function Notes({ states }: NotesProps) {
         </>
       )}
     </aside>
-  );
-}
-
-function NoteList({ notes }: { notes: string[] }) {
-  return (
-    <ul class="rep-notes">
-      {notes.map((note, index) => (
-        <li key={index}>{note}</li>
-      ))}
-    </ul>
   );
 }

@@ -144,6 +144,11 @@ export interface NotesProps {
   states: TimerState[];
 }
 
+export interface NoteListProps {
+  /** The notes, in order: the round's, then the set's. */
+  notes: string[];
+}
+
 export interface ControlsProps {
   /** Every lane's timer: every button acts on every lane. */
   states: TimerState[];
