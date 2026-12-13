@@ -6,7 +6,10 @@ import { sessionTimeline } from "../../session/timeline";
 import { Runner } from "./runner";
 import { RepDots } from "./repDots";
 
-/** One section: 2 rounds of a 1:00 rep, a single 1:00 rep, then 3 rounds of a 1:00 rep. */
+/**
+ * One section of 1:00 reps: 2 rounds of (2 + 1 reps), then 2 reps outside
+ * rounds, then 3 rounds of 1 rep. 6 + 2 + 3 = 11 reps.
+ */
 const parsed = parseSession(`title: Test
 session_date: "2026-12-04"
 sections:
@@ -14,13 +17,17 @@ sections:
     sets:
       - rounds: 2
         sets:
-          - reps: 1
-            distance: 100
+          - reps: 2
+            distance: 50
             description: Fast
             interval: "1:00"
-      - reps: 1
+          - reps: 1
+            distance: 50
+            description: Easy
+            interval: "1:00"
+      - reps: 2
         distance: 100
-        description: Easy
+        description: Steady
         interval: "1:00"
       - rounds: 3
         sets:
@@ -82,41 +89,50 @@ describe("progress circles in the runner", () => {
     return {
       reps: () => circles(container.querySelector(".dots.green")),
       rounds: () => circles(container.querySelector(".dots.purple")),
+      repLabel: () =>
+        container.querySelector(".dots.green")?.getAttribute("aria-label"),
       roundLabel: () =>
         container.querySelector(".dots.purple")?.getAttribute("aria-label"),
     };
   }
 
-  it("starts with every rep empty and the first one current", () => {
-    const { reps } = showRunner();
-    expect(reps()).toEqual([
-      "current",
-      "empty",
-      "empty",
-      "empty",
-      "empty",
-      "empty",
-    ]);
+  it("in rounds, shows one green circle per rep of the round, not of the section", () => {
+    const { reps, repLabel } = showRunner();
+    expect(reps()).toEqual(["current", "empty", "empty"]);
+    expect(repLabel()).toBe("Rep 1 of 3");
   });
 
-  it("fills one green circle as each rep completes", () => {
-    const { reps } = showRunner();
+  it("fills green across the round's sets, then starts empty for the next round", () => {
+    const { reps, rounds, repLabel } = showRunner();
     wait(60.5);
-    expect(reps().slice(0, 2)).toEqual(["filled", "current"]);
+    expect(reps()).toEqual(["filled", "current", "empty"]);
     wait(60);
-    expect(reps().slice(0, 3)).toEqual(["filled", "filled", "current"]);
+    expect(reps()).toEqual(["filled", "filled", "current"]);
+    expect(repLabel()).toBe("Rep 3 of 3");
+    wait(60);
+    expect(reps()).toEqual(["current", "empty", "empty"]);
+    expect(repLabel()).toBe("Rep 1 of 3");
+    expect(rounds()).toEqual(["filled", "current"]);
   });
 
-  it("fills a purple circle per round, hides the row between blocks, and empties it for the next block", () => {
+  it("outside rounds, counts the reps of the whole section", () => {
+    const { reps, repLabel } = showRunner();
+    wait(360.5);
+    expect(repLabel()).toBe("Rep 7 of 11");
+    expect(reps()).toHaveLength(11);
+    expect(reps().filter((circle) => circle === "filled")).toHaveLength(6);
+  });
+
+  it("fills a purple circle per round, hides the row between rounds groups, and empties it for the next group", () => {
     const { rounds, roundLabel } = showRunner();
     expect(rounds()).toEqual(["current", "empty"]);
     expect(roundLabel()).toBe("Round 1 of 2");
-    wait(60.5);
+    wait(180.5);
     expect(rounds()).toEqual(["filled", "current"]);
     expect(roundLabel()).toBe("Round 2 of 2");
-    wait(60);
+    wait(180);
     expect(rounds()).toEqual([]);
-    wait(60);
+    wait(120);
     expect(rounds()).toEqual(["current", "empty", "empty"]);
     expect(roundLabel()).toBe("Round 1 of 3");
   });
