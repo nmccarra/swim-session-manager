@@ -221,10 +221,43 @@ ol.sections li {
   font-weight: 600;
 }
 
-.runner .notes {
+/* Notes panel: a second card below the runner. Long notes wrap. */
+.notes-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+}
+
+.notes-panel ul,
+.notes-panel p {
   margin: 0;
+}
+
+.notes-panel ul {
   padding-left: 1.25rem;
-  font-size: 1.1rem;
+}
+
+.notes-panel h3 {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.notes-panel h3:first-child {
+  margin-top: 0;
+}
+
+.notes-panel .no-notes {
+  color: var(--muted);
 }
 
 .clock {
