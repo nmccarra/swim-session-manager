@@ -106,6 +106,24 @@ describe("Runner", () => {
     expect(digits()).toContain("red");
   });
 
+  it("flashes the digits and the screen while amber or red, and not when stopped", () => {
+    const { container, press } = showRunner();
+    const digits = () => container.querySelector(".digits")?.classList;
+    const screenFlash = () => container.querySelector(".screen-flash");
+    press("Start");
+    wait(50.5);
+    expect(digits()).not.toContain("flashing");
+    expect(screenFlash()).toBeNull();
+    wait(1);
+    expect(digits()).toContain("flashing");
+    expect(screenFlash()?.classList).toContain("amber");
+    wait(4);
+    expect(screenFlash()?.classList).toContain("red");
+    press("Stop");
+    expect(digits()).not.toContain("flashing");
+    expect(screenFlash()).toBeNull();
+  });
+
   it("moves to the next rep when the interval runs out", () => {
     const { text, press, label } = showRunner();
     press("Start");
