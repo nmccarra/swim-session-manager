@@ -65,19 +65,19 @@ function wait(seconds: number) {
 }
 
 describe("useBeeps", () => {
-  it("beeps once each at 3, 2 and 1 seconds left", () => {
+  it("beeps once each at 5, 4, 3, 2 and 1 seconds left", () => {
     const { result } = render();
     act(() => result.current.act(start));
-    wait(6.9);
+    wait(4.9);
     expect(beep).not.toHaveBeenCalled();
     wait(0.2);
     expect(beep).toHaveBeenCalledTimes(1);
-    wait(1);
-    expect(beep).toHaveBeenCalledTimes(2);
-    wait(1);
-    expect(beep).toHaveBeenCalledTimes(3);
+    for (const count of [2, 3, 4, 5]) {
+      wait(1);
+      expect(beep).toHaveBeenCalledTimes(count);
+    }
     wait(0.8);
-    expect(beep).toHaveBeenCalledTimes(3);
+    expect(beep).toHaveBeenCalledTimes(5);
   });
 
   it("gives a long beep at 0:00 as the next rep starts, then counts down again", () => {
@@ -87,9 +87,9 @@ describe("useBeeps", () => {
     expect(longBeep).not.toHaveBeenCalled();
     wait(0.2);
     expect(longBeep).toHaveBeenCalledTimes(1);
-    expect(beep).toHaveBeenCalledTimes(3);
+    expect(beep).toHaveBeenCalledTimes(5);
     wait(10);
-    expect(beep).toHaveBeenCalledTimes(6);
+    expect(beep).toHaveBeenCalledTimes(10);
   });
 
   it("gives a long beep at 0:00 on the section's last rep", () => {
@@ -115,10 +115,10 @@ describe("useBeeps", () => {
     const { result } = render();
     act(() => result.current.act(start));
     wait(8.5);
-    expect(beep).toHaveBeenCalledTimes(2);
+    expect(beep).toHaveBeenCalledTimes(4);
     act(() => result.current.act(restartRep));
     wait(9.5);
-    expect(beep).toHaveBeenCalledTimes(5);
+    expect(beep).toHaveBeenCalledTimes(9);
   });
 
   it("doesn't beep while stopped or for a rep with no interval", () => {

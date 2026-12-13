@@ -1,10 +1,10 @@
 /**
- * Beeps at 3, 2 and 1 seconds left of a rep's interval, and a long beep at
+ * Beeps at 5, 4, 3, 2 and 1 seconds left of a rep's interval, and a long beep at
  * 0:00 when the time runs out.
  *
  * After each draw it compares this draw with the one before:
- * - The whole seconds left (as the big digits show them) changed to 3, 2
- *   or 1, or a new rep started there: a short beep. A number shown on many
+ * - The whole seconds left (as the big digits show them) changed to 5, 4,
+ *   3, 2 or 1, or a new rep started there: a short beep. A number shown on many
  *   draws in a row only beeps the first time.
  * - The last draw was in the rep's final second and the time has now run
  *   out: a long beep. "Run out" means the next rep started exactly when the
@@ -20,7 +20,7 @@ import type { TimerState } from "../../timer/types";
 import { beep, longBeep, unlockAudio } from "../audio";
 import type { BeepMoment } from "../types";
 
-const BEEP_AT = [3, 2, 1];
+const BEEP_AT = [5, 4, 3, 2, 1];
 
 export function useBeeps(state: TimerState, now: number): void {
   // Sound only plays after a tap or key press, so unlock it on the first one.
