@@ -1,5 +1,6 @@
 /** The types the screens work with. */
 import type { Session } from "../session/types";
+import type { TimerState } from "../timer/types";
 import type { Group, SessionEntry } from "../sources/types";
 
 /** Which screen to show, read from the URL hash. */
@@ -59,4 +60,20 @@ export interface BackLinkProps {
 
 export interface ErrorListProps {
   errors: string[];
+}
+
+// ---------------------------------------------------------------------------
+// Hooks
+
+/** An engine action, such as pause or nextSection: the state and the time in, the next state out. */
+export type TimerAction = (state: TimerState, now: number) => TimerState;
+
+/** What useTimer gives a screen. */
+export interface TimerHandle {
+  /** The timer, brought up to date on every animation frame while it runs. */
+  state: TimerState;
+  /** The time `state` was last brought up to date, for elapsedSeconds and remainingSeconds. */
+  now: number;
+  /** Runs an engine action now, such as `act(pause)`. */
+  act: (action: TimerAction) => void;
 }
