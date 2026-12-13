@@ -390,17 +390,6 @@ button.primary.stop {
   cursor: not-allowed;
 }
 
-/* The beeps toggle is a setting, not a control used mid-rep: smaller, on the right. */
-.sound-controls {
-  justify-content: flex-end;
-}
-
-.sound-controls > button {
-  flex: 0 0 auto;
-  min-height: 2.75rem;
-  font-size: 1rem;
-}
-
 .rep {
   display: flex;
   flex-direction: column;
