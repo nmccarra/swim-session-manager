@@ -1,7 +1,8 @@
 /**
  * The section runner: the rep being swum, its interval clock in large digits,
  * and what comes next. Runs one section at a time, stopping on a section
- * complete screen between sections.
+ * complete screen between sections. The buttons are in controls.tsx;
+ * space, left and right arrow are shortcuts for pause, previous and next section.
  *
  * The big number is the time since the rep started, like a pace clock; the
  * time left of the interval is shown smaller underneath, and sets the digits'
@@ -14,10 +15,16 @@ import {
   elapsedSeconds,
   nextRepInSection,
   nextSection,
+  pause,
+  previousSection,
   remainingSeconds,
+  restartSection,
+  resume,
   start,
 } from "../../timer/engine";
+import type { TimerState } from "../../timer/types";
 import { formatDistance } from "../format";
+import { useShortcuts } from "../hooks/useShortcuts";
 import { useTimer } from "../hooks/useTimer";
 import type {
   ClockProps,
@@ -26,31 +33,41 @@ import type {
   SectionCompleteProps,
   SessionCompleteProps,
 } from "../types";
+import { Controls } from "./controls";
 
 export function Runner({ timeline, pool }: RunnerProps) {
   const { state, now, act } = useTimer(timeline);
+  useShortcuts({
+    " ": () => act(togglePause),
+    ArrowLeft: () => act(previousSection),
+    ArrowRight: () => act(nextSection),
+  });
   switch (state.status) {
     case "sectionComplete":
-      return (
-        <SectionComplete
-          state={state}
-          pool={pool}
-          onContinue={() => act(nextSection)}
-        />
-      );
+      return <SectionComplete state={state} pool={pool} act={act} />;
     case "sessionComplete":
       return <SessionComplete timeline={timeline} pool={pool} />;
     default:
       return (
         <section class={`runner ${state.status}`}>
           <RepView state={state} now={now} pool={pool} />
-          {state.status === "ready" && (
-            <button class="primary" type="button" onClick={() => act(start)}>
-              Start
-            </button>
-          )}
+          <Controls state={state} act={act} />
         </section>
       );
+  }
+}
+
+/** Space: starts, pauses or resumes, whichever fits. Does nothing once complete. */
+function togglePause(state: TimerState, now: number): TimerState {
+  switch (state.status) {
+    case "ready":
+      return start(state, now);
+    case "running":
+      return pause(state, now);
+    case "paused":
+      return resume(state, now);
+    default:
+      return state;
   }
 }
 
@@ -113,7 +130,7 @@ function Clock({ state, now }: ClockProps) {
 }
 
 /** Shown between sections: what was swum, and what's next. */
-function SectionComplete({ state, pool, onContinue }: SectionCompleteProps) {
+function SectionComplete({ state, pool, act }: SectionCompleteProps) {
   const { sections } = state.timeline;
   const done = sections[state.sectionIndex];
   const next = sections[state.sectionIndex + 1];
@@ -127,9 +144,14 @@ function SectionComplete({ state, pool, onContinue }: SectionCompleteProps) {
       <p class="next">
         Next: {next.name} ({formatDistance(next.distance, pool)})
       </p>
-      <button class="primary" type="button" onClick={onContinue}>
-        Start {next.name}
-      </button>
+      <div class="controls">
+        <button class="primary" type="button" onClick={() => act(nextSection)}>
+          Start {next.name}
+        </button>
+        <button type="button" onClick={() => act(restartSection)}>
+          Repeat {done.name}
+        </button>
+      </div>
     </section>
   );
 }

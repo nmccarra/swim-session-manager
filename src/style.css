@@ -241,3 +241,38 @@ button.primary {
   font-size: 1.4rem;
   font-weight: 600;
 }
+
+/* Runner buttons: big enough for wet hands. */
+
+.controls,
+.main-controls,
+.section-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.controls {
+  flex-direction: column;
+}
+
+.main-controls > button {
+  flex: 1 1 12rem;
+}
+
+.section-controls > button,
+.controls > button:not(.primary) {
+  flex: 1 1 10rem;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--accent);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.controls button:disabled {
+  opacity: 0.35;
+}
