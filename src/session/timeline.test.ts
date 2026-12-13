@@ -43,36 +43,42 @@ describe("the sample session", () => {
     );
   });
 
-  it("repeats a round's sets and labels each rep with its round", () => {
+  it("repeats a round's sets and labels each rep with its round and its place in the round", () => {
     expect(
       section("Main Set").reps.map((rep) => [rep.round, rep.label]),
     ).toEqual([
       [
-        { number: 1, total: 2 },
+        { number: 1, total: 2, repInRound: 1, repsPerRound: 4 },
         "Rep 1 of 1: 100 FC, From a push, 100 free race rhythm",
       ],
       [
-        { number: 1, total: 2 },
+        { number: 1, total: 2, repInRound: 2, repsPerRound: 4 },
         "Rep 1 of 2: 50 FC, From a push, 100 free race pace",
       ],
       [
-        { number: 1, total: 2 },
+        { number: 1, total: 2, repInRound: 3, repsPerRound: 4 },
         "Rep 2 of 2: 50 FC, From a push, 100 free race pace",
       ],
-      [{ number: 1, total: 2 }, "Rep 1 of 1: 100 FC, Easy"],
       [
-        { number: 2, total: 2 },
+        { number: 1, total: 2, repInRound: 4, repsPerRound: 4 },
+        "Rep 1 of 1: 100 FC, Easy",
+      ],
+      [
+        { number: 2, total: 2, repInRound: 1, repsPerRound: 4 },
         "Rep 1 of 1: 100 FC, From a push, 100 free race rhythm",
       ],
       [
-        { number: 2, total: 2 },
+        { number: 2, total: 2, repInRound: 2, repsPerRound: 4 },
         "Rep 1 of 2: 50 FC, From a push, 100 free race pace",
       ],
       [
-        { number: 2, total: 2 },
+        { number: 2, total: 2, repInRound: 3, repsPerRound: 4 },
         "Rep 2 of 2: 50 FC, From a push, 100 free race pace",
       ],
-      [{ number: 2, total: 2 }, "Rep 1 of 1: 100 FC, Easy"],
+      [
+        { number: 2, total: 2, repInRound: 4, repsPerRound: 4 },
+        "Rep 1 of 1: 100 FC, Easy",
+      ],
     ]);
   });
 
