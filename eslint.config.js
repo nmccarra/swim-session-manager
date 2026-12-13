@@ -13,4 +13,11 @@ export default tseslint.config(
       globals: { ...globals.browser },
     },
   },
+  // Build scripts run in Node, not the browser.
+  {
+    files: ["scripts/**"],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
 );
