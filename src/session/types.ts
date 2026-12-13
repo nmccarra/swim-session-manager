@@ -5,8 +5,14 @@
  * parse.ts has read and checked the YAML file. Field names follow TypeScript
  * style (sessionDate), and intervals are already in seconds.
  *
- * Rep, SectionTimeline and SessionTimeline are the same session expanded by
- * timeline.ts into the reps the timer runs through, with planned times.
+ * Rep, SectionTimeline, LaneTimeline and SessionTimeline are the same session
+ * expanded by timeline.ts into the reps the timer runs through, with planned
+ * times: one list of reps per lane.
+ *
+ * Lanes: a session can name lanes that swim the same sections side by side.
+ * Sets and rounds can then change some values for some lanes (lanes on
+ * SetItem and Round), and a section can give each lane its own sets (lanes on
+ * Section). A session without lanes has one lane.
  */
 export interface Session {
   /** Shown in the session list and at the top of the runner. */
@@ -17,7 +23,9 @@ export interface Session {
   pool?: string;
   /** 24-hour start time, "HH:MM". Planned clock times are worked out from it. */
   start?: string;
-  /** The sections in the order they are swum. */
+  /** Lane names, left to right on screen, at least two. Absent for a session with one lane. */
+  lanes?: string[];
+  /** The sections in the order they are swum, shared by every lane. */
   sections: Section[];
 }
 
@@ -27,8 +35,10 @@ export interface Section {
   name: string;
   /** Coaching notes for the whole section. */
   notes?: string;
-  /** The sets and rounds in the order they are swum. */
+  /** The sets and rounds in the order they are swum. Empty when lanes gives each lane its own. */
   sets: SetEntry[];
+  /** Each lane's own sets, in place of sets, keyed by lane name. Lane sets have no overrides of their own. */
+  lanes?: Record<string, SetEntry[]>;
 }
 
 /** An entry in a section: a single set, or a group of sets repeated in rounds. */
@@ -49,7 +59,20 @@ export interface SetItem {
   interval?: number;
   /** Coaching notes for this set. */
   notes?: string;
+  /** Values that differ for some lanes, keyed by lane name. Lanes not named use the set's own. */
+  lanes?: Record<string, SetOverride>;
 }
+
+/** What a lane can change on a set, such as { reps: 3, interval: 120 }. */
+export type SetOverride = Partial<
+  Pick<
+    SetItem,
+    "reps" | "distance" | "interval" | "stroke" | "description" | "notes"
+  >
+>;
+
+/** What a lane can change on a round. */
+export type RoundOverride = Partial<Pick<Round, "rounds" | "notes">>;
 
 /** A group of sets repeated a number of times, such as 2 rounds of 100 + 2 x 50. Rounds don't nest. */
 export interface Round {
@@ -60,6 +83,8 @@ export interface Round {
   sets: SetItem[];
   /** Coaching notes for the whole group. */
   notes?: string;
+  /** Values that differ for some lanes, keyed by lane name. */
+  lanes?: Record<string, RoundOverride>;
 }
 
 // ---------------------------------------------------------------------------
@@ -116,12 +141,20 @@ export interface SectionTimeline {
   plannedDuration: number;
 }
 
-/** A whole session expanded section by section, with its totals. */
-export interface SessionTimeline {
+/** One lane's swims, section by section, with its totals. This is what the timer runs. */
+export interface LaneTimeline {
+  /** The lane's name, such as "Lane 2". Absent in a session with one lane. */
+  name?: string;
   /** The sections in the order they are swum. */
   sections: SectionTimeline[];
-  /** Total distance of the session. */
+  /** Total distance of the lane's reps. */
   distance: number;
-  /** Planned length of the session in seconds. */
+  /** Planned length of the lane's session in seconds. */
   plannedDuration: number;
+}
+
+/** A whole session expanded lane by lane. A session without lanes has one, unnamed. */
+export interface SessionTimeline {
+  /** The lanes, left to right on screen. */
+  lanes: [LaneTimeline, ...LaneTimeline[]];
 }

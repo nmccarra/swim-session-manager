@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sampleText from "../../resources/sessions/white/2026-12-04-100-free-race-pace.yaml?raw";
+import twoLaneText from "../../resources/sessions/white/2026-12-11-two-lane-race-pace.yaml?raw";
 import { parseSession } from "./parse";
 import { sectionTimeline, sessionTimeline } from "./timeline";
 import type { Section } from "./types";
@@ -7,7 +8,7 @@ import type { Section } from "./types";
 const parsed = parseSession(sampleText);
 if (!parsed.ok) throw new Error(parsed.errors.join("\n"));
 const sample = parsed.session;
-const timeline = sessionTimeline(sample);
+const timeline = sessionTimeline(sample).lanes[0];
 
 function section(name: string) {
   const found = timeline.sections.find((s) => s.name === name);
@@ -174,5 +175,76 @@ describe("sectionTimeline", () => {
       sets: [{ kind: "set", reps: 1, distance: 150, description: "Easy" }],
     });
     expect(expanded.plannedDuration).toBe(180);
+  });
+});
+
+describe("lanes", () => {
+  const twoLanes = parseSession(twoLaneText);
+  if (!twoLanes.ok) throw new Error(twoLanes.errors.join("\n"));
+  const [lane1, lane2] = sessionTimeline(twoLanes.session).lanes;
+  const reps = (lane: typeof lane1 | undefined, name: string) =>
+    lane?.sections.find((s) => s.name === name)?.reps ?? [];
+
+  it("gives a session without lanes one lane, with no name", () => {
+    const { lanes } = sessionTimeline(sample);
+    expect(lanes).toHaveLength(1);
+    expect(lanes[0]).not.toHaveProperty("name");
+  });
+
+  it("gives each lane its name, in order", () => {
+    expect([lane1.name, lane2?.name]).toEqual(["Lane 1", "Lane 2"]);
+  });
+
+  it("gives every lane the same sections", () => {
+    const names = (lane: typeof lane1 | undefined) =>
+      lane?.sections.map((s) => s.name);
+    expect(names(lane1)).toEqual(["Warm Up", "Main Set", "Kick", "Cool Down"]);
+    expect(names(lane2)).toEqual(names(lane1));
+  });
+
+  it("applies a lane's intervals, and the set's to other lanes", () => {
+    const intervals = (lane: typeof lane1 | undefined) =>
+      reps(lane, "Warm Up").map((rep) => rep.interval);
+    expect(intervals(lane1)).toEqual([undefined, 70, 70, 70, 70]);
+    expect(intervals(lane2)).toEqual([undefined, 80, 80, 80, 80]);
+  });
+
+  it("applies a lane's reps and rounds", () => {
+    const labels = (lane: typeof lane1 | undefined) =>
+      reps(lane, "Main Set").map((rep) => [rep.interval, rep.round?.total]);
+    expect(labels(lane1)).toEqual([
+      [105, undefined],
+      [105, undefined],
+      [105, undefined],
+      [105, undefined],
+      [60, 2],
+      [60, 2],
+      [60, 2],
+      [60, 2],
+    ]);
+    expect(labels(lane2)).toEqual([
+      [120, undefined],
+      [120, undefined],
+      [120, undefined],
+      [70, 1],
+      [70, 1],
+    ]);
+    expect(reps(lane2, "Main Set")[0]?.label).toBe(
+      "Rep 1 of 3: 100 FC, Steady",
+    );
+  });
+
+  it("gives each lane its own sets where the section has them", () => {
+    const kick = (lane: typeof lane1 | undefined) =>
+      reps(lane, "Kick").map((rep) => rep.distance);
+    expect(kick(lane1)).toEqual([50, 50, 50, 50]);
+    expect(kick(lane2)).toEqual([25, 25, 25, 25, 25, 25]);
+  });
+
+  it("totals each lane on its own", () => {
+    expect([lane1.distance, lane2?.distance]).toEqual([1500, 1250]);
+    expect([lane1.plannedDuration, lane2?.plannedDuration]).toEqual([
+      1820, 1690,
+    ]);
   });
 });

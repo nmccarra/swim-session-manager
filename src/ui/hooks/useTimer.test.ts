@@ -29,7 +29,7 @@ sections:
         description: Easy
 `);
 if (!parsed.ok) throw new Error(parsed.errors.join("\n"));
-const timeline = sessionTimeline(parsed.session);
+const timeline = sessionTimeline(parsed.session).lanes[0];
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2026-12-04T19:30:00") });

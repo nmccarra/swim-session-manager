@@ -9,10 +9,18 @@
  */
 import { LineCounter, parseDocument } from "yaml";
 import { parseInterval } from "./time";
-import type { Round, Session, SetEntry, SetItem } from "./types";
+import type {
+  Round,
+  Section,
+  Session,
+  SetEntry,
+  SetItem,
+  SetOverride,
+} from "./types";
 import {
   validateSession,
   type RawEntry,
+  type RawSection,
   type RawSession,
   type RawSet,
 } from "./validate";
@@ -60,13 +68,21 @@ function toSession(raw: RawSession, sessionDate: string): Session {
   return {
     title: raw.title,
     sessionDate,
-    sections: raw.sections.map((section) => ({
-      name: section.name,
-      sets: section.sets.map(toEntry),
-      ...(section.notes !== undefined && { notes: section.notes }),
-    })),
+    sections: raw.sections.map(toSection),
     ...(raw.pool !== undefined && { pool: raw.pool }),
     ...(raw.start !== undefined && { start: raw.start }),
+    ...(raw.lanes !== undefined && { lanes: raw.lanes }),
+  };
+}
+
+function toSection(raw: RawSection): Section {
+  return {
+    name: raw.name,
+    sets: raw.sets?.map(toEntry) ?? [],
+    ...(raw.notes !== undefined && { notes: raw.notes }),
+    ...(raw.lanes !== undefined && {
+      lanes: byLane(raw.lanes, (lane) => lane.sets.map(toEntry)),
+    }),
   };
 }
 
@@ -77,6 +93,7 @@ function toEntry(raw: RawEntry): SetEntry {
       rounds: raw.rounds,
       sets: raw.sets.map(toSetItem),
       ...(raw.notes !== undefined && { notes: raw.notes }),
+      ...(raw.lanes !== undefined && { lanes: byLane(raw.lanes, setOnly) }),
     };
     return round;
   }
@@ -94,5 +111,33 @@ function toSetItem(raw: RawSet): SetItem {
       interval: parseInterval(raw.interval),
     }),
     ...(raw.notes !== undefined && { notes: raw.notes }),
+    ...(raw.lanes !== undefined && { lanes: byLane(raw.lanes, toOverride) }),
   };
+}
+
+function toOverride(raw: NonNullable<RawSet["lanes"]>[string]): SetOverride {
+  const { interval, ...rest } = raw;
+  return {
+    ...setOnly(rest),
+    ...(interval !== undefined && { interval: parseInterval(interval) }),
+  };
+}
+
+/** The fields that are set, without the ones zod reads as undefined. */
+function setOnly<T extends object>(
+  value: T,
+): { [K in keyof T]?: Exclude<T[K], undefined> } {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, field]) => field !== undefined),
+  ) as { [K in keyof T]?: Exclude<T[K], undefined> };
+}
+
+/** The same lanes, with each lane's value converted. */
+function byLane<T, U>(
+  lanes: Record<string, T>,
+  convert: (value: T) => U,
+): Record<string, U> {
+  return Object.fromEntries(
+    Object.entries(lanes).map(([name, value]) => [name, convert(value)]),
+  );
 }

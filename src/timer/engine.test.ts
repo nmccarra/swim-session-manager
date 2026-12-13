@@ -41,7 +41,7 @@ function timerFor(...sections: SetItem[][]): TimerState {
     sessionDate: "2026-12-04",
     sections: sections.map((sets, i) => ({ name: `Section ${i + 1}`, sets })),
   };
-  return createTimer(sessionTimeline(session));
+  return createTimer(sessionTimeline(session).lanes[0]);
 }
 
 /** Where the timer is, as [status, section, rep]. */
@@ -256,7 +256,7 @@ describe("digitColour", () => {
 describe("the sample session", () => {
   const parsed = parseSession(sampleText);
   if (!parsed.ok) throw new Error(parsed.errors.join("\n"));
-  const timeline = sessionTimeline(parsed.session);
+  const timeline = sessionTimeline(parsed.session).lanes[0];
 
   it("runs from start to finish with no UI", () => {
     let state = start(createTimer(timeline), 0);

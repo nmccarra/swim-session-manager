@@ -12,7 +12,7 @@
  * and the engine carries any overshoot into the following reps.
  */
 import { useCallback, useEffect, useState } from "preact/hooks";
-import type { SessionTimeline } from "../../session/types";
+import type { LaneTimeline } from "../../session/types";
 import { createTimer, tick } from "../../timer/engine";
 import type { TimerState } from "../../timer/types";
 import type { TimerAction, TimerHandle } from "../types";
@@ -23,7 +23,7 @@ interface Snapshot {
 }
 
 /** A timer for `timeline`, ready to start its first section. */
-export function useTimer(timeline: SessionTimeline): TimerHandle {
+export function useTimer(timeline: LaneTimeline): TimerHandle {
   const [snapshot, setSnapshot] = useState<Snapshot>(() => ({
     state: createTimer(timeline),
     now: Date.now(),
