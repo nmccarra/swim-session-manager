@@ -1,16 +1,14 @@
-/** A session's screen, ready to start. */
+/** A session's screen: its title, then the section runner. */
+import { useMemo } from "preact/hooks";
 import { sessionTimeline } from "../../session/timeline";
 import { formatDate, formatDistance } from "../format";
 import { routeHash } from "../router";
 import type { SessionScreenProps } from "../types";
+import { Runner } from "./runner";
 import { BackLink } from "./shared";
 
-/**
- * A session, ready to start. For now this lists its sections; the section
- * runner (step 7) takes over this screen.
- */
 export function SessionScreen({ entry, session }: SessionScreenProps) {
-  const timeline = sessionTimeline(session);
+  const timeline = useMemo(() => sessionTimeline(session), [session]);
   return (
     <main class="screen session">
       <BackLink
@@ -22,16 +20,7 @@ export function SessionScreen({ entry, session }: SessionScreenProps) {
         {formatDate(session.sessionDate)} ·{" "}
         {formatDistance(timeline.distance, session.pool)}
       </p>
-      <ol class="sections">
-        {timeline.sections.map((section) => (
-          <li key={section.name}>
-            <span class="name">{section.name}</span>
-            <span class="distance">
-              {formatDistance(section.distance, session.pool)}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <Runner timeline={timeline} pool={session.pool} />
     </main>
   );
 }
