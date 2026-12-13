@@ -127,9 +127,6 @@ export interface ControlsProps {
   state: TimerState;
   /** Runs an engine action, from useTimer. */
   act: (action: TimerAction) => void;
-  /** Whether the 3, 2, 1 beeps are muted, from useMuted. */
-  muted: boolean;
-  toggleMuted: () => void;
 }
 
 /** Keyboard shortcuts: a key, as KeyboardEvent.key gives it (" " for space), and what it does. */

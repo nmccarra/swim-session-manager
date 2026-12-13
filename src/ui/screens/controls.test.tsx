@@ -80,7 +80,6 @@ describe("buttons", () => {
       "Start",
       "‹ Previous section",
       "Next section ›",
-      "Beeps on",
     ]);
     expect(button("‹ Previous section")?.disabled).toBe(true);
   });
@@ -120,7 +119,6 @@ describe("buttons", () => {
       "Restart section",
       "‹ Previous section",
       "Next section ›",
-      "Beeps on",
     ]);
   });
 
@@ -243,21 +241,6 @@ describe("Skip rep", () => {
     const { button, press } = showRunner();
     press("Start");
     expect(button("Skip rep")?.disabled).toBe(true);
-  });
-});
-
-describe("beeps toggle", () => {
-  afterEach(() => {
-    localStorage.clear();
-  });
-
-  it("turns the beeps off and on, and is there before starting", () => {
-    const { button, press } = showRunner();
-    expect(button("Beeps on")?.getAttribute("aria-pressed")).toBe("true");
-    press("Beeps on");
-    expect(button("Beeps off")?.getAttribute("aria-pressed")).toBe("false");
-    press("Beeps off");
-    expect(button("Beeps on")).toBeDefined();
   });
 });
 

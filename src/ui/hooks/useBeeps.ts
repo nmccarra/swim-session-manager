@@ -1,6 +1,6 @@
 /**
  * Beeps at 3, 2 and 1 seconds left of a rep's interval, and a long beep at
- * 0:00 when the time runs out, unless muted.
+ * 0:00 when the time runs out.
  *
  * After each draw it compares this draw with the one before:
  * - The whole seconds left (as the big digits show them) changed to 3, 2
@@ -22,7 +22,7 @@ import type { BeepMoment } from "../types";
 
 const BEEP_AT = [3, 2, 1];
 
-export function useBeeps(state: TimerState, now: number, muted: boolean): void {
+export function useBeeps(state: TimerState, now: number): void {
   // Sound only plays after a tap or key press, so unlock it on the first one.
   useEffect(() => {
     window.addEventListener("pointerdown", unlockAudio);
@@ -33,15 +33,14 @@ export function useBeeps(state: TimerState, now: number, muted: boolean): void {
     };
   }, []);
 
-  // The last draw, to compare with. Kept up to date even while muted, so
-  // turning the beeps on mid-second doesn't beep straight away.
+  // The last draw, to compare with.
   const previous = useRef<BeepMoment | undefined>(undefined);
   // No dependency list: runs after every draw.
   useEffect(() => {
     const before = previous.current;
     const current = momentOf(state, now);
     previous.current = current;
-    if (muted || before === undefined) return;
+    if (before === undefined) return;
     if (timeRanOut(before, state)) {
       longBeep();
       return;

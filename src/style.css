@@ -321,8 +321,7 @@ button.primary {
 
 .controls,
 .main-controls,
-.section-controls,
-.sound-controls {
+.section-controls {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -337,7 +336,6 @@ button.primary {
 }
 
 .section-controls > button,
-.sound-controls > button,
 .controls > button:not(.primary) {
   flex: 1 1 10rem;
   min-height: 3.5rem;
