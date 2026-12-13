@@ -102,7 +102,7 @@ export interface RepViewProps {
 }
 
 export interface RepDotsProps {
-  /** How many circles: the reps in the section, or the rounds in the block. */
+  /** How many circles: the reps in the section, or the rounds in the current rounds: group. */
   total: number;
   /** How many are completed and filled. The circle after them is the current one. */
   done: number;

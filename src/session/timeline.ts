@@ -69,7 +69,6 @@ export function sectionTimeline(
     }
   };
 
-  let block = 0;
   for (const entry of section.sets) {
     if (entry.kind === "set") {
       add(entry);
@@ -77,10 +76,9 @@ export function sectionTimeline(
     }
     for (let round = 1; round <= entry.rounds; round += 1) {
       for (const set of entry.sets) {
-        add(set, { number: round, total: entry.rounds, block }, entry.notes);
+        add(set, { number: round, total: entry.rounds }, entry.notes);
       }
     }
-    block += 1;
   }
 
   return {
