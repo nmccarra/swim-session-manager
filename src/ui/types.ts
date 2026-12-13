@@ -85,8 +85,6 @@ export interface LanesHandle {
   now: number;
   /** Runs an engine action on every lane at the same moment, such as `act(stop)`. */
   act: (action: TimerAction) => void;
-  /** Runs an engine action on one lane only, such as Next rep in that lane's panel. */
-  actOn: (lane: number, action: TimerAction) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -111,13 +109,8 @@ export interface RepViewProps {
   /** The time `state` was brought up to date, from useLanes. */
   now: number;
   pool?: string | undefined;
-  /**
-   * Shown as one of several lane panels: headed with the lane's name in
-   * place of the section's, with Next rep for reps with no interval.
-   */
+  /** Shown as one of several lane panels: headed with the lane's name in place of the section's. */
   asLane?: boolean;
-  /** Ends this lane's rep with no interval, from its own Next rep button. */
-  onNextRep?: () => void;
 }
 
 export interface RepDotsProps {

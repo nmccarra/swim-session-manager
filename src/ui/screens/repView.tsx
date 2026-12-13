@@ -3,10 +3,8 @@
  *
  * In a session with one lane it is headed with the section's name. With
  * lanes, the runner shows one per lane side by side, each headed with the
- * lane's name, and a lane on a rep with no interval gets its own Next rep
- * button, since lanes reach those reps at different times. A lane that has
- * finished its section shows full circles and a dimmed 0:00 until the others
- * finish.
+ * lane's name. A lane that has finished its section shows full circles and a
+ * dimmed 0:00 until the others finish.
  */
 import { currentRep, nextRepInSection } from "../../timer/engine";
 import { isFinished } from "../../timer/lanes";
@@ -15,7 +13,7 @@ import type { RepViewProps } from "../types";
 import { Clock } from "./clock";
 import { RepDots } from "./repDots";
 
-export function RepView({ state, now, pool, asLane, onNextRep }: RepViewProps) {
+export function RepView({ state, now, pool, asLane }: RepViewProps) {
   const section = state.timeline.sections[state.sectionIndex];
   const rep = currentRep(state);
   if (!section || !rep) return null;
@@ -54,14 +52,6 @@ export function RepView({ state, now, pool, asLane, onNextRep }: RepViewProps) {
       </header>
       <p class="label">{rep.label}</p>
       <Clock state={state} now={now} />
-      {asLane &&
-        onNextRep &&
-        state.status === "running" &&
-        rep.interval === undefined && (
-          <button class="lane-next-rep" type="button" onClick={onNextRep}>
-            Next rep
-          </button>
-        )}
       {!finished && (
         <p class="next">
           {next

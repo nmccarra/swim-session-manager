@@ -22,17 +22,14 @@ interface Snapshot {
   now: number;
 }
 
-/** Runs `action` on each lane after catching it up to now (tick). Lane index `only` limits it to one lane. */
+/** Runs `action` on each lane after catching it up to now (tick). */
 function step(
   states: Snapshot["states"],
   action: TimerAction,
   now: number,
-  only?: number,
 ): Snapshot["states"] {
-  return states.map((state, lane) =>
-    only === undefined || only === lane
-      ? action(tick(state, now), now)
-      : tick(state, now),
+  return states.map((state) =>
+    action(tick(state, now), now),
   ) as Snapshot["states"];
 }
 
@@ -82,13 +79,5 @@ export function useLanes(
     setSnapshot((saved) => ({ states: step(saved.states, action, now), now }));
   }, []);
 
-  const actOn = useCallback((lane: number, action: TimerAction) => {
-    const now = Date.now();
-    setSnapshot((saved) => ({
-      states: step(saved.states, action, now, lane),
-      now,
-    }));
-  }, []);
-
-  return { states: snapshot.states, now: snapshot.now, act, actOn };
+  return { states: snapshot.states, now: snapshot.now, act };
 }

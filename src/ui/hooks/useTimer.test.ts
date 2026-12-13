@@ -5,7 +5,6 @@ import { parseSession } from "../../session/parse";
 import { sessionTimeline } from "../../session/timeline";
 import {
   elapsedSeconds,
-  nextRep,
   nextSection,
   restartRep,
   start,
@@ -108,7 +107,7 @@ describe("useTimer", () => {
     ).toBeCloseTo(5, 1);
   });
 
-  it("counts up a rep with no interval until next rep", () => {
+  it("counts up a rep with no interval until the coach moves on", () => {
     const { result } = renderHook(() => useTimer(timeline));
     act(() => result.current.act(start));
     wait(121);
@@ -117,7 +116,7 @@ describe("useTimer", () => {
     expect(
       elapsedSeconds(result.current.state, result.current.now),
     ).toBeCloseTo(300, 0);
-    act(() => result.current.act(nextRep));
+    act(() => result.current.act(nextSection));
     expect(result.current.state.status).toBe("sessionComplete");
   });
 

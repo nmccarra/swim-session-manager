@@ -8,12 +8,13 @@
  * can't be ended by accident.
  *
  * With lanes, every button acts on every lane at the same moment, and Skip
- * rep is greyed out once any lane is on its last rep. Next rep, for reps with
- * no interval, is in each lane's own panel instead (repView.tsx).
+ * rep is greyed out once any lane is on its last rep.
+ *
+ * A rep with no interval counts up until the coach moves on with Skip rep,
+ * or with Next section on a section's last rep. There is no separate Next
+ * rep button.
  */
 import {
-  currentRep,
-  nextRep,
   nextRepInSection,
   nextSection,
   previousSection,
@@ -34,8 +35,6 @@ export function Controls({ states, act }: ControlsProps) {
   const { sectionIndex, timeline } = first;
   const isFirstSection = sectionIndex === 0;
   const isLastSection = sectionIndex === timeline.sections.length - 1;
-  const oneLane = states.length === 1;
-  const noInterval = currentRep(first)?.interval === undefined;
   const isLastRep = states.some(
     (state) => nextRepInSection(state) === undefined,
   );
@@ -55,11 +54,6 @@ export function Controls({ states, act }: ControlsProps) {
         {status === "stopped" && (
           <button class="primary" type="button" onClick={() => act(restartRep)}>
             Restart rep
-          </button>
-        )}
-        {status === "running" && oneLane && noInterval && (
-          <button class="primary" type="button" onClick={() => act(nextRep)}>
-            Next rep
           </button>
         )}
       </div>
