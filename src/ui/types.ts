@@ -65,7 +65,7 @@ export interface ErrorListProps {
 // ---------------------------------------------------------------------------
 // Hooks
 
-/** An engine action, such as pause or nextSection: the state and the time in, the next state out. */
+/** An engine action, such as stop or nextSection: the state and the time in, the next state out. */
 export type TimerAction = (state: TimerState, now: number) => TimerState;
 
 /** What useTimer gives a screen. */
@@ -74,7 +74,7 @@ export interface TimerHandle {
   state: TimerState;
   /** The time `state` was last brought up to date, for elapsedSeconds and remainingSeconds. */
   now: number;
-  /** Runs an engine action now, such as `act(pause)`. */
+  /** Runs an engine action now, such as `act(stop)`. */
   act: (action: TimerAction) => void;
 }
 
@@ -104,9 +104,18 @@ export interface RepViewProps {
 export interface SectionCompleteProps {
   state: TimerState;
   pool?: string | undefined;
-  /** Starts the next section. */
-  onContinue: () => void;
+  /** Runs an engine action, from useTimer. */
+  act: (action: TimerAction) => void;
 }
+
+export interface ControlsProps {
+  state: TimerState;
+  /** Runs an engine action, from useTimer. */
+  act: (action: TimerAction) => void;
+}
+
+/** Keyboard shortcuts: a key, as KeyboardEvent.key gives it (" " for space), and what it does. */
+export type Shortcuts = Partial<Record<string, () => void>>;
 
 export interface SessionCompleteProps {
   timeline: SessionTimeline;
