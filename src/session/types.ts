@@ -69,7 +69,7 @@ export interface Round {
 export interface Rep {
   /** What to swim, such as "Rep 2 of 4: 50 FC kick, 25 fast / 25 easy". */
   label: string;
-  /** Where this rep sits in a rounds block. Absent outside rounds. */
+  /** Which round this rep is in. Absent outside rounds. */
   round?: RoundPosition;
   /** Distance of this rep in pool units. */
   distance: number;
@@ -85,14 +85,12 @@ export interface Rep {
   plannedClock?: string;
 }
 
-/** Where a rep sits in a rounds block: round 1 of 2 is { number: 1, total: 2 }. */
+/** Which round a rep is in: round 1 of 2 is { number: 1, total: 2 }. */
 export interface RoundPosition {
   /** Which round, counting from 1. */
   number: number;
-  /** How many rounds the block has. */
+  /** How many rounds there are. */
   total: number;
-  /** Which rounds block of the section, counting from 0, so two blocks in one section can be told apart. */
-  block: number;
 }
 
 /** A section expanded into reps, with its totals. */
