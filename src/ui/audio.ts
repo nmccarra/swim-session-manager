@@ -15,7 +15,7 @@ export function unlockAudio(): void {
   if (context.state === "suspended") void context.resume();
 }
 
-/** The countdown beep at 3, 2 and 1 seconds left: short, at 1000 Hz. */
+/** The countdown beep at 5, 4, 3, 2 and 1 seconds left: short, at 1000 Hz. */
 export function beep(): void {
   playTone(1000, 0.12);
 }
