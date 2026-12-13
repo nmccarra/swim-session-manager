@@ -319,6 +319,11 @@ button.primary.stop {
   background: var(--red);
 }
 
+/* Buttons that can't be pressed, such as Skip rep on a section's last rep, are shaded grey. */
 .controls button:disabled {
-  opacity: 0.35;
+  border-color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 15%, transparent);
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: not-allowed;
 }
