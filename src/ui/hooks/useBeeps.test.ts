@@ -43,15 +43,12 @@ afterEach(() => {
 });
 
 /** The timer and the beeps together, as the runner uses them. */
-function render(muted = false) {
-  return renderHook(
-    ({ muted }) => {
-      const timer = useTimer(timeline);
-      useBeeps(timer.state, timer.now, muted);
-      return timer;
-    },
-    { initialProps: { muted } },
-  );
+function render() {
+  return renderHook(() => {
+    const timer = useTimer(timeline);
+    useBeeps(timer.state, timer.now);
+    return timer;
+  });
 }
 
 /**
@@ -122,14 +119,6 @@ describe("useBeeps", () => {
     act(() => result.current.act(restartRep));
     wait(9.5);
     expect(beep).toHaveBeenCalledTimes(5);
-  });
-
-  it("doesn't beep when muted", () => {
-    const { result } = render(true);
-    act(() => result.current.act(start));
-    wait(20.1);
-    expect(beep).not.toHaveBeenCalled();
-    expect(longBeep).not.toHaveBeenCalled();
   });
 
   it("doesn't beep while stopped or for a rep with no interval", () => {
