@@ -47,14 +47,32 @@ describe("the sample session", () => {
     expect(
       section("Main Set").reps.map((rep) => [rep.round, rep.label]),
     ).toEqual([
-      ["Round 1 of 2", "Rep 1 of 1: 100 FC, From a push, 100 free race rhythm"],
-      ["Round 1 of 2", "Rep 1 of 2: 50 FC, From a push, 100 free race pace"],
-      ["Round 1 of 2", "Rep 2 of 2: 50 FC, From a push, 100 free race pace"],
-      ["Round 1 of 2", "Rep 1 of 1: 100 FC, Easy"],
-      ["Round 2 of 2", "Rep 1 of 1: 100 FC, From a push, 100 free race rhythm"],
-      ["Round 2 of 2", "Rep 1 of 2: 50 FC, From a push, 100 free race pace"],
-      ["Round 2 of 2", "Rep 2 of 2: 50 FC, From a push, 100 free race pace"],
-      ["Round 2 of 2", "Rep 1 of 1: 100 FC, Easy"],
+      [
+        { number: 1, total: 2 },
+        "Rep 1 of 1: 100 FC, From a push, 100 free race rhythm",
+      ],
+      [
+        { number: 1, total: 2 },
+        "Rep 1 of 2: 50 FC, From a push, 100 free race pace",
+      ],
+      [
+        { number: 1, total: 2 },
+        "Rep 2 of 2: 50 FC, From a push, 100 free race pace",
+      ],
+      [{ number: 1, total: 2 }, "Rep 1 of 1: 100 FC, Easy"],
+      [
+        { number: 2, total: 2 },
+        "Rep 1 of 1: 100 FC, From a push, 100 free race rhythm",
+      ],
+      [
+        { number: 2, total: 2 },
+        "Rep 1 of 2: 50 FC, From a push, 100 free race pace",
+      ],
+      [
+        { number: 2, total: 2 },
+        "Rep 2 of 2: 50 FC, From a push, 100 free race pace",
+      ],
+      [{ number: 2, total: 2 }, "Rep 1 of 1: 100 FC, Easy"],
     ]);
   });
 

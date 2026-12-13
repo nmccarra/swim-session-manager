@@ -101,6 +101,17 @@ export interface RepViewProps {
   pool?: string | undefined;
 }
 
+export interface RepDotsProps {
+  /** How many circles: the reps in the section, or the rounds in the current rounds: group. */
+  total: number;
+  /** How many are completed and filled. The circle after them is the current one. */
+  done: number;
+  /** Green for reps, purple for rounds. */
+  colour: "green" | "purple";
+  /** Read out by screen readers in place of the circles, such as "Rep 2 of 8". */
+  label: string;
+}
+
 export interface SectionCompleteProps {
   state: TimerState;
   pool?: string | undefined;
