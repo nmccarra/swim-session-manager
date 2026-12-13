@@ -36,6 +36,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const repDots = ".dots.green";
+const roundDots = ".dots.purple";
+
 /** Moves the fake clock on. The screen updates once a frame (16ms), so tests read it mid-second. */
 function wait(seconds: number) {
   act(() => {
@@ -47,6 +50,8 @@ function showRunner() {
   const { container } = render(<Runner timeline={timeline} pool="25m" />);
   const text = (selector: string) =>
     container.querySelector(selector)?.textContent;
+  const label = (selector: string) =>
+    container.querySelector(selector)?.getAttribute("aria-label");
   const press = (name: string) => {
     const button = [...container.querySelectorAll("button")].find(
       (b) => b.textContent === name,
@@ -56,16 +61,16 @@ function showRunner() {
       fireEvent.click(button);
     });
   };
-  return { container, text, press };
+  return { container, text, label, press };
 }
 
 describe("Runner", () => {
   it("waits on the first rep with a Start button", () => {
-    const { container, text } = showRunner();
+    const { container, text, label } = showRunner();
     expect(container.querySelector(".runner")?.classList).toContain("ready");
     expect(text(".section-name")).toBe("Main Set");
-    expect(text(".rep-count")).toBe("Rep 1 of 2");
-    expect(text(".round")).toBe("Round 1 of 2");
+    expect(label(repDots)).toBe("Rep 1 of 2");
+    expect(label(roundDots)).toBe("Round 1 of 2");
     expect(text(".notes li")).toBe("Hold race pace");
     expect(text(".digits")).toBe("1:00");
     expect(text(".secondary")).toBe("0:00");
@@ -93,11 +98,11 @@ describe("Runner", () => {
   });
 
   it("moves to the next rep when the interval runs out", () => {
-    const { text, press } = showRunner();
+    const { text, press, label } = showRunner();
     press("Start");
     wait(61.5);
-    expect(text(".rep-count")).toBe("Rep 2 of 2");
-    expect(text(".round")).toBe("Round 2 of 2");
+    expect(label(repDots)).toBe("Rep 2 of 2");
+    expect(label(roundDots)).toBe("Round 2 of 2");
     expect(text(".digits")).toBe("0:59");
     expect(text(".secondary")).toBe("0:01");
     expect(text(".next")).toBe("Last rep of Main Set (200m)");

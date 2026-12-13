@@ -9,6 +9,8 @@
   --error-bg: #fdecea;
   --amber: #b26a00;
   --red: #c62828;
+  --green: #2e7d32;
+  --purple: #7b1fa2;
   font-family:
     system-ui,
     -apple-system,
@@ -29,6 +31,8 @@
     --error-bg: #2d1414;
     --amber: #ffb340;
     --red: #ff5c5c;
+    --green: #3fb950;
+    --purple: #bc8cff;
   }
 }
 
@@ -166,13 +170,43 @@ ol.sections li {
 
 .runner .progress {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 0.6rem;
   font-size: 1.25rem;
   font-weight: 600;
 }
 
-.runner .rep-count,
-.runner .round,
+/* Progress circles: green for reps, purple for rounds. They wrap in long sections. */
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dots.green {
+  --dot: var(--green);
+}
+
+.dots.purple {
+  --dot: var(--purple);
+}
+
+.dot {
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--dot);
+  border-radius: 50%;
+}
+
+.dot.filled {
+  background: var(--dot);
+}
+
+.dot.current {
+  border-width: 5px;
+}
+
 .runner .next,
 .runner .summary {
   color: var(--muted);

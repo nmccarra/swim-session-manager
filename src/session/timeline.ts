@@ -13,6 +13,7 @@
 import { formatClock } from "./time";
 import type {
   Rep,
+  RoundPosition,
   Section,
   SectionTimeline,
   Session,
@@ -49,7 +50,7 @@ export function sectionTimeline(
 ): SectionTimeline {
   const reps: Rep[] = [];
   let offset = plannedStart;
-  const add = (set: SetItem, round?: string, roundNotes?: string) => {
+  const add = (set: SetItem, round?: RoundPosition, roundNotes?: string) => {
     for (let rep = 1; rep <= set.reps; rep += 1) {
       const plannedDuration = set.interval ?? defaultInterval(set.distance);
       reps.push({
@@ -68,6 +69,7 @@ export function sectionTimeline(
     }
   };
 
+  let block = 0;
   for (const entry of section.sets) {
     if (entry.kind === "set") {
       add(entry);
@@ -75,9 +77,10 @@ export function sectionTimeline(
     }
     for (let round = 1; round <= entry.rounds; round += 1) {
       for (const set of entry.sets) {
-        add(set, `Round ${round} of ${entry.rounds}`, entry.notes);
+        add(set, { number: round, total: entry.rounds, block }, entry.notes);
       }
     }
+    block += 1;
   }
 
   return {
