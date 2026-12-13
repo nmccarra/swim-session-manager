@@ -11,13 +11,12 @@ import {
   nextRep,
   nextRepInSection,
   nextSection,
-  pause,
   previousSection,
   remainingSeconds,
   restartRep,
   restartSection,
-  resume,
   start,
+  stop,
   tick,
 } from "./engine";
 import type { TimerState } from "./types";
@@ -93,17 +92,16 @@ describe("a 4 x 50 @ 1:10", () => {
     expect(elapsedSeconds(late, s(150))).toBe(10);
   });
 
-  it("doesn't use up interval time while paused for 30 seconds", () => {
-    let state = start(ready, s(0));
-    state = pause(tick(state, s(20)), s(20));
-    expect(at(state)).toEqual(["paused", 0, 0]);
-    expect(elapsedSeconds(state, s(50))).toBe(20);
-    expect(at(tick(state, s(100)))).toEqual(["paused", 0, 0]);
-    state = resume(state, s(50));
-    expect(state).not.toHaveProperty("pausedAt");
-    expect(elapsedSeconds(state, s(50))).toBe(20);
-    expect(at(tick(state, s(99.9)))).toEqual(["running", 0, 0]);
-    expect(at(tick(state, s(100)))).toEqual(["running", 0, 1]);
+  it("freezes the clock where it was stopped", () => {
+    const stopped = stop(tick(start(ready, s(0)), s(20)), s(20));
+    expect(at(stopped)).toEqual(["stopped", 0, 0]);
+    expect(stopped.stoppedAt).toBe(s(20));
+    expect(elapsedSeconds(stopped, s(50))).toBe(20);
+    expect(at(tick(stopped, s(500)))).toEqual(["stopped", 0, 0]);
+  });
+
+  it("only stops while running", () => {
+    expect(stop(ready, s(5))).toBe(ready);
   });
 });
 
@@ -121,8 +119,8 @@ describe("a rep with no interval", () => {
   });
 
   it("only moves on while running", () => {
-    const paused = pause(start(ready, s(0)), s(10));
-    expect(nextRep(paused, s(20))).toBe(paused);
+    const stopped = stop(start(ready, s(0)), s(10));
+    expect(nextRep(stopped, s(20))).toBe(stopped);
     expect(nextRep(ready, s(20))).toBe(ready);
   });
 });
@@ -136,12 +134,19 @@ describe("restarting", () => {
     expect(elapsedSeconds(state, s(100))).toBe(0);
   });
 
-  it("keeps a paused timer paused, at zero", () => {
-    const paused = pause(start(ready, s(0)), s(30));
-    const state = restartRep(paused, s(40));
-    expect(at(state)).toEqual(["paused", 0, 0]);
-    expect(elapsedSeconds(state, s(60))).toBe(0);
-    expect(elapsedSeconds(resume(state, s(60)), s(65))).toBe(5);
+  it("restarts a stopped rep from zero and starts it running", () => {
+    const stopped = stop(tick(start(ready, s(0)), s(100)), s(100));
+    const state = restartRep(stopped, s(130));
+    expect(at(state)).toEqual(["running", 0, 1]);
+    expect(state).not.toHaveProperty("stoppedAt");
+    expect(elapsedSeconds(state, s(135))).toBe(5);
+  });
+
+  it("restarts a stopped section and starts it running", () => {
+    const stopped = stop(tick(start(ready, s(0)), s(100)), s(100));
+    const state = restartSection(stopped, s(130));
+    expect(at(state)).toEqual(["running", 0, 0]);
+    expect(state).not.toHaveProperty("stoppedAt");
   });
 
   it("restarts the section from its first rep, straight away", () => {
@@ -182,11 +187,11 @@ describe("moving between sections", () => {
     expect(previousSection(running, s(10))).toBe(running);
   });
 
-  it("leaves pause behind when moving section", () => {
-    const paused = pause(start(ready, s(0)), s(10));
-    const next = nextSection(paused, s(20));
+  it("starts the next section running from stopped", () => {
+    const stopped = stop(start(ready, s(0)), s(10));
+    const next = nextSection(stopped, s(20));
     expect(at(next)).toEqual(["running", 1, 0]);
-    expect(next).not.toHaveProperty("pausedAt");
+    expect(next).not.toHaveProperty("stoppedAt");
   });
 
   it("completes the session after the last section", () => {

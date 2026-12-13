@@ -4,7 +4,7 @@
  * The engine never reads the clock itself; this hook does. While the timer is
  * running it asks the browser for a callback before every screen refresh
  * (requestAnimationFrame), reads Date.now(), runs `tick`, and stores the
- * result, so Preact redraws the digits. When the timer is paused, ready or
+ * result, so Preact redraws the digits. When the timer is stopped, ready or
  * complete, nothing changes on its own, so the loop stops.
  *
  * Browsers stop animation frames while the tab is hidden or the device is

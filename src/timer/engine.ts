@@ -14,6 +14,10 @@
  *
  * Moving to another section (next, previous or restart) starts its first rep
  * straight away. Reps with no interval count up until nextRep is called.
+ *
+ * There is no pause and resume. Stop freezes the clock; from there the coach
+ * restarts the rep or the section, or moves to another section, and each of
+ * those starts running straight away.
  */
 import type { Rep, SessionTimeline } from "../session/types";
 import type { DigitColour, TimerState } from "./types";
@@ -44,13 +48,13 @@ export function nextRepInSection(state: TimerState): Rep | undefined {
   return state.timeline.sections[state.sectionIndex]?.reps[state.repIndex + 1];
 }
 
-/** Seconds the current rep has been going. Stands still while paused; 0 when not started. */
+/** Seconds the current rep has been going. Frozen where it stopped while stopped; 0 when not started. */
 export function elapsedSeconds(state: TimerState, now: number): number {
   switch (state.status) {
     case "running":
       return (now - state.repStartedAt) / 1000;
-    case "paused":
-      return ((state.pausedAt ?? now) - state.repStartedAt) / 1000;
+    case "stopped":
+      return ((state.stoppedAt ?? now) - state.repStartedAt) / 1000;
     default:
       return 0;
   }
@@ -103,20 +107,10 @@ export function start(state: TimerState, now: number): TimerState {
   return { ...state, status: "running", repStartedAt: now };
 }
 
-export function pause(state: TimerState, now: number): TimerState {
+/** Stops the clock where it is. Restart rep or section, or a section move, starts it again. */
+export function stop(state: TimerState, now: number): TimerState {
   if (state.status !== "running") return state;
-  return { ...state, status: "paused", pausedAt: now };
-}
-
-/** Carries on from where it was paused: the pause doesn't use up any of the interval. */
-export function resume(state: TimerState, now: number): TimerState {
-  if (state.status !== "paused") return state;
-  const { pausedAt = now, ...rest } = state;
-  return {
-    ...rest,
-    status: "running",
-    repStartedAt: state.repStartedAt + (now - pausedAt),
-  };
+  return { ...state, status: "stopped", stoppedAt: now };
 }
 
 /** Ends the current rep now and starts the next. For reps with no interval, which count up until tapped. */
@@ -125,13 +119,10 @@ export function nextRep(state: TimerState, now: number): TimerState {
   return advanceRep(state, now);
 }
 
-/** Starts the current rep again from zero. A paused timer stays paused, at zero. */
+/** Starts the current rep again from zero, straight away, whether running or stopped. */
 export function restartRep(state: TimerState, now: number): TimerState {
-  if (state.status === "running") return { ...state, repStartedAt: now };
-  if (state.status === "paused") {
-    return { ...state, repStartedAt: now, pausedAt: now };
-  }
-  return state;
+  if (state.status !== "running" && state.status !== "stopped") return state;
+  return { ...withoutStop(state), status: "running", repStartedAt: now };
 }
 
 /** Starts the current section again from its first rep, straight away. */
@@ -172,7 +163,7 @@ function startSection(
   now: number,
 ): TimerState {
   return {
-    ...withoutPause(state),
+    ...withoutStop(state),
     sectionIndex,
     repIndex: 0,
     status: "running",
@@ -184,12 +175,12 @@ function finished(
   state: TimerState,
   status: "sectionComplete" | "sessionComplete",
 ): TimerState {
-  return { ...withoutPause(state), status };
+  return { ...withoutStop(state), status };
 }
 
-/** A copy of the state with no pausedAt, for any status other than paused. */
-function withoutPause(state: TimerState): TimerState {
+/** A copy of the state with no stoppedAt, for any status other than stopped. */
+function withoutStop(state: TimerState): TimerState {
   const copy = { ...state };
-  delete copy.pausedAt;
+  delete copy.stoppedAt;
   return copy;
 }

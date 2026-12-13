@@ -2,7 +2,7 @@
  * The section runner: the rep being swum, its interval clock in large digits,
  * and what comes next. Runs one section at a time, stopping on a section
  * complete screen between sections. The buttons are in controls.tsx;
- * space, left and right arrow are shortcuts for pause, previous and next section.
+ * space, left and right arrow are shortcuts for start/stop, previous and next section.
  *
  * The big number is the time since the rep started, like a pace clock; the
  * time left of the interval is shown smaller underneath, and sets the digits'
@@ -15,12 +15,12 @@ import {
   elapsedSeconds,
   nextRepInSection,
   nextSection,
-  pause,
   previousSection,
   remainingSeconds,
   restartSection,
-  resume,
+  restartRep,
   start,
+  stop,
 } from "../../timer/engine";
 import type { TimerState } from "../../timer/types";
 import { formatDistance } from "../format";
@@ -38,7 +38,7 @@ import { Controls } from "./controls";
 export function Runner({ timeline, pool }: RunnerProps) {
   const { state, now, act } = useTimer(timeline);
   useShortcuts({
-    " ": () => act(togglePause),
+    " ": () => act(startOrStop),
     ArrowLeft: () => act(previousSection),
     ArrowRight: () => act(nextSection),
   });
@@ -57,15 +57,15 @@ export function Runner({ timeline, pool }: RunnerProps) {
   }
 }
 
-/** Space: starts, pauses or resumes, whichever fits. Does nothing once complete. */
-function togglePause(state: TimerState, now: number): TimerState {
+/** Space: starts when ready, stops when running, and starts the rep again from zero when stopped. */
+function startOrStop(state: TimerState, now: number): TimerState {
   switch (state.status) {
     case "ready":
       return start(state, now);
     case "running":
-      return pause(state, now);
-    case "paused":
-      return resume(state, now);
+      return stop(state, now);
+    case "stopped":
+      return restartRep(state, now);
     default:
       return state;
   }
@@ -111,9 +111,13 @@ function RepView({ state, now, pool }: RepViewProps) {
 function Clock({ state, now }: ClockProps) {
   const elapsed = formatSeconds(elapsedSeconds(state, now));
   const remaining = remainingSeconds(state, now);
+  const stopped = state.status === "stopped" && (
+    <span class="stopped-label">Stopped</span>
+  );
   if (remaining === undefined) {
     return (
       <div class="clock">
+        {stopped}
         <span class="digits">{elapsed}</span>
         <span class="remaining">No interval</span>
       </div>
@@ -121,6 +125,7 @@ function Clock({ state, now }: ClockProps) {
   }
   return (
     <div class="clock">
+      {stopped}
       <span class={`digits ${digitColour(remaining)}`}>{elapsed}</span>
       <span class="remaining">
         {formatSeconds(Math.ceil(Math.max(remaining, 0)))} left

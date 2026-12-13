@@ -84,9 +84,8 @@ describe("buttons", () => {
     const { buttons, press } = showRunner();
     press("Start");
     expect(buttons()).toContain("Next rep");
-    press("Pause");
+    press("Stop");
     expect(buttons()).not.toContain("Next rep");
-    press("Resume");
     press("Next section ›");
     expect(buttons()).not.toContain("Next rep");
   });
@@ -100,17 +99,43 @@ describe("buttons", () => {
     expect(text("h2")).toBe("Warm Up complete");
   });
 
-  it("Pause holds the clock and Resume carries on", () => {
-    const { container, text, press } = showRunner();
+  it("Stop freezes the clock, and offers restarts and section moves but no resume", () => {
+    const { container, text, buttons, press } = showRunner();
     press("Next section ›");
     wait(10.5);
-    press("Pause");
-    expect(container.querySelector(".runner")?.classList).toContain("paused");
+    press("Stop");
+    expect(container.querySelector(".runner")?.classList).toContain("stopped");
+    expect(text(".stopped-label")).toBe("Stopped");
     wait(30);
     expect(text(".digits")).toBe("0:10");
-    press("Resume");
-    wait(5);
-    expect(text(".digits")).toBe("0:15");
+    expect(buttons()).toEqual([
+      "Restart rep",
+      "Restart section",
+      "‹ Previous section",
+      "Next section ›",
+    ]);
+  });
+
+  it("Restart rep from stopped starts the rep again from zero, running", () => {
+    const { container, text, press } = showRunner();
+    press("Next section ›");
+    wait(70.5);
+    press("Stop");
+    press("Restart rep");
+    expect(container.querySelector(".runner")?.classList).toContain("running");
+    expect(text(".rep-count")).toBe("Rep 2 of 3");
+    wait(5.5);
+    expect(text(".digits")).toBe("0:05");
+  });
+
+  it("Restart section from stopped starts the first rep, running", () => {
+    const { container, text, press } = showRunner();
+    press("Next section ›");
+    wait(70.5);
+    press("Stop");
+    press("Restart section");
+    expect(container.querySelector(".runner")?.classList).toContain("running");
+    expect(text(".rep-count")).toBe("Rep 1 of 3");
   });
 
   it("Restart rep starts the rep again from zero", () => {
@@ -166,15 +191,18 @@ describe("buttons", () => {
 });
 
 describe("keyboard shortcuts", () => {
-  it("space starts, pauses and resumes", () => {
-    const { container, key } = showRunner();
+  it("space starts, stops, and starts the rep again from zero", () => {
+    const { container, text, key } = showRunner();
     const status = () => container.querySelector(".runner")?.classList;
     key(" ");
     expect(status()).toContain("running");
+    wait(20.5);
     key(" ");
-    expect(status()).toContain("paused");
+    expect(status()).toContain("stopped");
     key(" ");
     expect(status()).toContain("running");
+    wait(0.5);
+    expect(text(".digits")).toBe("0:00");
   });
 
   it("left and right arrows move between sections", () => {
