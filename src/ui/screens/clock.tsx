@@ -34,7 +34,7 @@ export function Clock({ state, now }: ClockProps) {
     <div class="clock">
       {stopped}
       <span class={`digits ${digitColour(remaining)}`}>{left}</span>
-      <span class="secondary">{elapsed} elapsed</span>
+      <span class="secondary">{elapsed}</span>
     </div>
   );
 }

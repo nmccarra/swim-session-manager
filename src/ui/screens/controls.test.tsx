@@ -108,7 +108,7 @@ describe("buttons", () => {
     expect(text(".stopped-label")).toBe("Stopped");
     wait(30);
     expect(text(".digits")).toBe("0:50");
-    expect(text(".secondary")).toBe("0:10 elapsed");
+    expect(text(".secondary")).toBe("0:10");
     expect(buttons()).toEqual([
       "Restart rep",
       "Restart section",
