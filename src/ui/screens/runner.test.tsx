@@ -85,16 +85,41 @@ describe("Runner", () => {
     expect(text(".secondary")).toBe("0:12");
   });
 
-  it("colours the digits amber under 10 seconds left and red under 3", () => {
+  it("colours the digits amber from 0:09 and red from 0:05", () => {
+    const { container, text, press } = showRunner();
+    const digits = () => container.querySelector(".digits")?.classList;
+    press("Start");
+    wait(50.5);
+    expect(text(".digits")).toBe("0:10");
+    expect(digits()).toContain("normal");
+    wait(1);
+    expect(text(".digits")).toBe("0:09");
+    expect(digits()).toContain("amber");
+    wait(3);
+    expect(text(".digits")).toBe("0:06");
+    expect(digits()).toContain("amber");
+    wait(1);
+    expect(text(".digits")).toBe("0:05");
+    expect(digits()).toContain("red");
+    wait(4);
+    expect(text(".digits")).toBe("0:01");
+    expect(digits()).toContain("red");
+  });
+
+  it("blinks the digits while amber or red, and not when stopped", () => {
     const { container, press } = showRunner();
     const digits = () => container.querySelector(".digits")?.classList;
     press("Start");
-    wait(45);
-    expect(digits()).toContain("normal");
-    wait(6);
+    wait(50.5);
+    expect(digits()).not.toContain("flashing");
+    wait(1);
+    expect(digits()).toContain("flashing");
     expect(digits()).toContain("amber");
-    wait(7.5);
+    wait(4);
+    expect(digits()).toContain("flashing");
     expect(digits()).toContain("red");
+    press("Stop");
+    expect(digits()).not.toContain("flashing");
   });
 
   it("moves to the next rep when the interval runs out", () => {
