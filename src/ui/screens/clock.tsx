@@ -13,9 +13,8 @@ import type { ClockProps } from "../types";
  * low, and the time since the send-off counts up underneath. Without an
  * interval there is nothing to count down, so the big number counts up.
  *
- * While running and amber or red, the digits blink and a tint of the same
- * colour flashes over the whole screen, so the warning is seen from the
- * water: once a second for amber, twice a second for red.
+ * While running and amber or red, the digits blink, so the warning is seen
+ * from the water: once a second for amber, twice a second for red.
  */
 export function Clock({ state, now }: ClockProps) {
   const elapsed = formatSeconds(elapsedSeconds(state, now));
@@ -43,7 +42,6 @@ export function Clock({ state, now }: ClockProps) {
         {left}
       </span>
       <span class="secondary">{elapsed}</span>
-      {flashing && <div class={`screen-flash ${colour}`} aria-hidden="true" />}
     </div>
   );
 }
