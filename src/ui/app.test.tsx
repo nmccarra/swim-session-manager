@@ -155,14 +155,16 @@ describe("group screen", () => {
 });
 
 describe("session screen", () => {
-  it("opens the session with its sections", () => {
+  it("opens the session in the runner, ready to start", () => {
     const screen = show({
       screen: "session",
       groupId: "white",
       sessionId: "newer",
     });
     expect(screen.querySelector("h1")?.textContent).toBe("Newer");
-    expect(texts(screen, ".sections .name")).toEqual(["Warm Up", "Main Set"]);
+    expect(screen.querySelector(".runner .section-name")?.textContent).toBe(
+      "Warm Up",
+    );
     expect(screen.querySelector(".back")?.getAttribute("href")).toBe("#/white");
   });
 
