@@ -14,9 +14,9 @@
  *
  * Reps with no interval, and a timer that isn't running, never beep.
  *
- * With lanes, the long beep plays when any lane's time runs out, and the 5,
- * 4, 3, 2, 1 beeps follow only the first lane, so overlapping countdowns
- * don't blur together.
+ * With lanes, every lane counts down and gives its long beep. Each draw plays
+ * at most one short beep and one long beep, so lanes counting the same second
+ * beep once, not over each other.
  */
 import { useEffect, useRef } from "preact/hooks";
 import { currentRep, remainingSeconds } from "../../timer/engine";
@@ -50,23 +50,28 @@ export function useBeeps(states: readonly TimerState[], now: number): void {
       return before !== undefined && timeRanOut(before, state);
     });
     if (ranOut.includes(true)) longBeep();
-    // The countdown follows the first lane. When its own time has just run
-    // out, the next rep's first second isn't a countdown beep, even if that
-    // rep is 5 seconds or shorter.
-    const before = befores[0];
-    const current = currents[0];
-    if (ranOut[0] || before === undefined || current === undefined) return;
-    const changed =
-      current.secondsLeft !== before.secondsLeft ||
-      current.repStartedAt !== before.repStartedAt;
-    if (
-      changed &&
-      current.secondsLeft !== undefined &&
-      BEEP_AT.includes(current.secondsLeft)
-    ) {
-      beep();
-    }
+    // A lane whose own time has just run out doesn't count down in the same
+    // draw, even if its next rep is 5 seconds or shorter.
+    const countingDown = currents.some((current, lane) => {
+      const before = befores[lane];
+      return (
+        !ranOut[lane] && before !== undefined && countdownBeep(before, current)
+      );
+    });
+    if (countingDown) beep();
   });
+}
+
+/** True when the seconds left changed to 5, 4, 3, 2 or 1, or a new rep started there. */
+function countdownBeep(before: BeepMoment, current: BeepMoment): boolean {
+  const changed =
+    current.secondsLeft !== before.secondsLeft ||
+    current.repStartedAt !== before.repStartedAt;
+  return (
+    changed &&
+    current.secondsLeft !== undefined &&
+    BEEP_AT.includes(current.secondsLeft)
+  );
 }
 
 function momentOf(state: TimerState, now: number): BeepMoment {

@@ -159,19 +159,48 @@ sections:
   if (!lanes.ok) throw new Error(lanes.errors.join("\n"));
   const { lanes: timelines } = sessionTimeline(lanes.session);
 
-  function renderLanes() {
+  // The same, with the slower lane second.
+  const slowerSecond = parseSession(`title: Lanes
+lanes: [Lane 1, Lane 2]
+sections:
+  - name: Main Set
+    sets:
+      - reps: 1
+        distance: 50
+        description: Fast
+        interval: "0:07"
+        lanes:
+          Lane 2: { interval: "0:10" }
+`);
+  if (!slowerSecond.ok) throw new Error(slowerSecond.errors.join("\n"));
+
+  function renderLanes(laneTimelines = timelines) {
     return renderHook(() => {
-      const runner = useLanes(timelines);
+      const runner = useLanes(laneTimelines);
       useBeeps(runner.states, runner.now);
       return runner;
     });
   }
 
-  it("counts down 5, 4, 3, 2, 1 for the first lane only", () => {
+  it("counts down 5, 4, 3, 2, 1 for every lane, with one beep when two lanes reach the same second", () => {
     const { result } = renderLanes();
     act(() => result.current.act(start));
-    wait(9.5);
+    // Lane 2 counts down at 2 to 6 seconds in; Lane 1 at 5 to 9, so the
+    // 5- and 6-second beeps are shared.
+    wait(6.5);
     expect(beep).toHaveBeenCalledTimes(5);
+    wait(3);
+    expect(beep).toHaveBeenCalledTimes(8);
+  });
+
+  it("counts down the slower lane after the faster lane has finished, when the slower lane is second", () => {
+    const { result } = renderLanes(sessionTimeline(slowerSecond.session).lanes);
+    act(() => result.current.act(start));
+    wait(7.5);
+    expect(result.current.states[0]?.status).toBe("sessionComplete");
+    const before = vi.mocked(beep).mock.calls.length;
+    wait(2);
+    expect(vi.mocked(beep).mock.calls.length - before).toBe(2);
   });
 
   it("gives the long beep when any lane's time runs out", () => {
