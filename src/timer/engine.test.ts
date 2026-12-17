@@ -8,7 +8,6 @@ import {
   currentRep,
   digitColour,
   elapsedSeconds,
-  nextRep,
   nextRepInSection,
   nextSection,
   previousSection,
@@ -109,20 +108,14 @@ describe("a 4 x 50 @ 1:10", () => {
 describe("a rep with no interval", () => {
   const ready = timerFor([set(1, 300), set(2, 50, 60)]);
 
-  it("counts up until next rep is tapped", () => {
+  it("counts up until the coach skips to the next rep", () => {
     const state = tick(start(ready, s(0)), s(1000));
     expect(at(state)).toEqual(["running", 0, 0]);
     expect(elapsedSeconds(state, s(1000))).toBe(1000);
     expect(remainingSeconds(state, s(1000))).toBeUndefined();
-    const next = nextRep(state, s(1000));
+    const next = skipRep(state, s(1000));
     expect(at(next)).toEqual(["running", 0, 1]);
     expect(remainingSeconds(next, s(1010))).toBe(50);
-  });
-
-  it("only moves on while running", () => {
-    const stopped = stop(start(ready, s(0)), s(10));
-    expect(nextRep(stopped, s(20))).toBe(stopped);
-    expect(nextRep(ready, s(20))).toBe(ready);
   });
 });
 
@@ -274,8 +267,11 @@ describe("the sample session", () => {
       if (state.status === "sectionComplete") {
         state = nextSection(state, now);
       } else if (rep?.interval === undefined) {
+        // The coach moves on: Skip rep, or Next section on the last rep.
         now += s(rep?.plannedDuration ?? 0);
-        state = nextRep(state, now);
+        state = nextRepInSection(state)
+          ? skipRep(state, now)
+          : nextSection(state, now);
       } else {
         now += 1000;
         state = tick(state, now);

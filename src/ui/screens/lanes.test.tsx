@@ -161,22 +161,11 @@ describe("Runner with lanes", () => {
     ).toEqual(["Lane 1: 2 reps · 100m", "Lane 2: 1 reps · 50m"]);
   });
 
-  it("puts Next rep in the panel of a lane on a rep with no interval, acting on that lane only", () => {
-    const { press, panels, button, container } = showLanes();
+  it("has no Next rep button, even for a lane on a rep with no interval", () => {
+    const { press, button } = showLanes();
     press("Start");
     press("Next section ›");
-    const [lane1, lane2] = panels();
-    if (!lane1 || !lane2) throw new Error("no panels");
-    expect(button("Next rep", lane1)).toBeDefined();
-    expect(button("Next rep", lane2)).toBeUndefined();
-    expect(
-      button("Next rep", container.querySelector(".controls") ?? container),
-    ).toBeUndefined();
-    wait(5.5);
-    press("Next rep", lane1);
-    expect(panels()[0]?.classList).toContain("finished");
-    expect(panels()[1]?.classList).not.toContain("finished");
-    expect(panels()[1]?.querySelector(".digits")?.textContent).toBe("0:55");
+    expect(button("Next rep")).toBeUndefined();
   });
 
   it("groups notes by lane when they differ, and lists shared ones once", () => {

@@ -90,23 +90,19 @@ describe("buttons", () => {
     expect(container.querySelector(".runner button")).toBeNull();
   });
 
-  it("shows Next rep only for a running rep with no interval", () => {
+  it("has no Next rep button, even for a rep with no interval", () => {
     const { buttons, press } = showRunner();
     press("Start");
-    expect(buttons()).toContain("Next rep");
-    press("Stop");
-    expect(buttons()).not.toContain("Next rep");
-    press("Next section ›");
     expect(buttons()).not.toContain("Next rep");
   });
 
-  it("Next rep ends a rep with no interval", () => {
+  it("counts up a rep with no interval until Next section moves on", () => {
     const { text, press } = showRunner();
     press("Start");
     wait(200.5);
     expect(text(".digits")).toBe("3:20");
-    press("Next rep");
-    expect(text("h2")).toBe("Warm Up complete");
+    press("Next section ›");
+    expect(text(".section-name")).toBe("Main Set");
   });
 
   it("Stop freezes the clock, and offers restarts and section moves but no resume", () => {

@@ -16,7 +16,6 @@
  * controls.tsx, notes.tsx, sectionComplete.tsx and sessionComplete.tsx.
  */
 import {
-  nextRep,
   nextSection,
   previousSection,
   restartRep,
@@ -37,7 +36,7 @@ import { SectionComplete } from "./sectionComplete";
 import { SessionComplete } from "./sessionComplete";
 
 export function Runner({ timeline, pool }: RunnerProps) {
-  const { states, now, act, actOn } = useLanes(timeline.lanes);
+  const { states, now, act } = useLanes(timeline.lanes);
   const status = lanesStatus(states);
   // Keep the screen on from Start until the session is complete, including
   // while stopped and between sections, when the coach is talking.
@@ -83,7 +82,6 @@ export function Runner({ timeline, pool }: RunnerProps) {
                     now={now}
                     pool={pool}
                     asLane
-                    onNextRep={() => actOn(lane, nextRep)}
                   />
                 ))}
               </div>

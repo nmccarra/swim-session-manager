@@ -13,7 +13,8 @@
  * and loses time when the tab is in the background; a timestamp does not.
  *
  * Moving to another section (next, previous or restart) starts its first rep
- * straight away. Reps with no interval count up until nextRep is called.
+ * straight away. Reps with no interval count up until the coach moves on
+ * with skipRep, or with a section move on a section's last rep.
  *
  * There is no pause and resume. Stop freezes the clock; from there the coach
  * restarts the rep or the section, skips the rep, or moves to another section,
@@ -123,16 +124,10 @@ export function stop(state: TimerState, now: number): TimerState {
   return { ...state, status: "stopped", stoppedAt: now };
 }
 
-/** Ends the current rep now and starts the next. For reps with no interval, which count up until tapped. */
-export function nextRep(state: TimerState, now: number): TimerState {
-  if (state.status !== "running") return state;
-  return advanceRep(state, now);
-}
-
 /**
  * Leaves the current rep early and starts the next one now, running, whether
  * running or stopped. Does nothing on a section's last rep, so a section can't
- * be ended by accident: nextRep or nextSection end it instead.
+ * be ended by accident: nextSection ends it instead.
  */
 export function skipRep(state: TimerState, now: number): TimerState {
   if (state.status !== "running" && state.status !== "stopped") return state;

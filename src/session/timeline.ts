@@ -8,7 +8,7 @@
  * interval. A rep with no interval in the file is planned with the default
  * interval, DEFAULT_INTERVAL_PER_100, scaled to its distance. The default only
  * sets planned times: when the session runs, a rep with no interval counts up
- * until "next rep" is tapped.
+ * until the coach moves on with Skip rep or Next section.
  *
  * A session with lanes is expanded once per lane, with that lane's changes
  * applied (see sectionForLane), so each lane gets its own reps and planned
