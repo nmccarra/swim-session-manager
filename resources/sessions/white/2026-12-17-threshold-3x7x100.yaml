@@ -40,6 +40,9 @@ sections:
   - name: Main Set
     sets:
       - rounds: 2
+        rest: "0:25"
+        lanes:
+          Lane 2: { rest: "0:20" }
         sets:
           - reps: 6
             distance: 100
