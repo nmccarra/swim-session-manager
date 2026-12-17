@@ -50,6 +50,7 @@ The JavaScript, CSS and every session are inlined into `dist/index.html`, so it 
 
 1. Add a YAML file to the group's folder under `resources/sessions`, for example `resources/sessions/white/2026-12-11-threshold.yaml`. A new folder makes a new group; `resources/groups.yaml` sets group names and order.
 2. Write the session in the format described in the design doc (copying an existing session is the easiest start). Set `session_date` to the day it's scheduled; the newest is listed first.
+   For rest, add `rest: "1:00"` to a set (once, after its last rep) or to a round (after every round). It is added on top of the interval, and a lane can have its own. Rest at the end of a section is left out, because the runner stops there anyway.
 3. Open a pull request. CI parses every session file, and a mistake fails the check with a message naming the section and set, for example `Main Set, set 2: interval '4:5' is not mm:ss`.
 4. Merge it, then republish the artifact (below). Open pages switch to the new version the next time they're idle; or close and reopen the app.
 

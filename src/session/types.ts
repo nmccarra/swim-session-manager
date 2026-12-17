@@ -57,6 +57,8 @@ export interface SetItem {
   description: string;
   /** Send-off in seconds: each rep starts this long after the last. Absent for an off-the-clock swim. */
   interval?: number;
+  /** Rest in seconds after the set's last rep, on top of its interval. */
+  rest?: number;
   /** Coaching notes for this set. */
   notes?: string;
   /** Values that differ for some lanes, keyed by lane name. Lanes not named use the set's own. */
@@ -67,12 +69,18 @@ export interface SetItem {
 export type SetOverride = Partial<
   Pick<
     SetItem,
-    "reps" | "distance" | "interval" | "stroke" | "description" | "notes"
+    | "reps"
+    | "distance"
+    | "interval"
+    | "rest"
+    | "stroke"
+    | "description"
+    | "notes"
   >
 >;
 
 /** What a lane can change on a round. */
-export type RoundOverride = Partial<Pick<Round, "rounds" | "notes">>;
+export type RoundOverride = Partial<Pick<Round, "rounds" | "rest" | "notes">>;
 
 /** A group of sets repeated a number of times, such as 2 rounds of 100 + 2 x 50. Rounds don't nest. */
 export interface Round {
@@ -81,6 +89,8 @@ export interface Round {
   rounds: number;
   /** The sets in one round, in order. */
   sets: SetItem[];
+  /** Rest in seconds after every round. */
+  rest?: number;
   /** Coaching notes for the whole group. */
   notes?: string;
   /** Values that differ for some lanes, keyed by lane name. */
@@ -90,11 +100,13 @@ export interface Round {
 // ---------------------------------------------------------------------------
 // Timeline: a session expanded into reps by timeline.ts.
 
-/** One swim, in the order the timer runs them. */
+/** One swim, or a rest between swims, in the order the timer runs them. */
 export interface Rep {
-  /** What to swim, such as "Rep 2 of 4: 50 FC kick, 25 fast / 25 easy". */
+  /** What to swim, such as "Rep 2 of 4: 50 FC kick, 25 fast / 25 easy", or "Rest 1:00". */
   label: string;
-  /** Which round this rep is in. Absent outside rounds. */
+  /** True for a rest. It has no distance, and its interval is how long it lasts. Absent for a swim. */
+  rest?: true;
+  /** Which round this rep is in; for a rest, the place of the swim before it. Absent outside rounds. */
   round?: RoundPosition;
   /** Distance of this rep in pool units. */
   distance: number;
@@ -131,7 +143,7 @@ export interface SectionTimeline {
   name: string;
   /** Coaching notes for the whole section. */
   notes?: string;
-  /** The section's reps, in the order they are swum. */
+  /** The section's reps, in the order they are swum, with the rests between them. Never ends with a rest. */
   reps: Rep[];
   /** Total distance of the section's reps. */
   distance: number;

@@ -458,3 +458,50 @@ sections:
     });
   });
 });
+
+describe("rest", () => {
+  const ROUNDS = `      - rounds: 2
+        rest: "1:00"
+        sets:
+          - { reps: 4, distance: 50, description: Fast, rest: "0:20" }`;
+
+  it("is read in seconds, on sets and rounds", () => {
+    const result = parseSession(session(ROUNDS));
+    if (!result.ok) throw new Error(result.errors.join("\n"));
+    expect(result.session.sections[0]?.sets[0]).toMatchObject({
+      rest: 60,
+      sets: [{ rest: 20 }],
+    });
+  });
+
+  it("must be mm:ss, in quotes", () => {
+    expect(
+      errorsOf(parseSession(session(`${GOOD_SET}\n        rest: "60"`))),
+    ).toEqual(["Main Set, set 1: rest '60' is not mm:ss"]);
+    expect(
+      errorsOf(parseSession(session(ROUNDS.replace('"1:00"', "1:00")))),
+    ).toEqual(['line 7: rest 1:00 must be in quotes, as "1:00"']);
+  });
+
+  it("can differ for a lane, on sets and rounds", () => {
+    const result = parseSession(
+      session(
+        `      - rounds: 2
+        lanes:
+          Lane 2: { rest: "1:30" }
+        sets:
+          - reps: 4
+            distance: 50
+            description: Fast
+            lanes:
+              Lane 2: { rest: "0:45" }`,
+        "lanes: [Lane 1, Lane 2]",
+      ),
+    );
+    if (!result.ok) throw new Error(result.errors.join("\n"));
+    expect(result.session.sections[0]?.sets[0]).toMatchObject({
+      lanes: { "Lane 2": { rest: 90 } },
+      sets: [{ lanes: { "Lane 2": { rest: 45 } } }],
+    });
+  });
+});

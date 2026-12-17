@@ -4,7 +4,7 @@
  *
  * validateSession runs four checks on a YAML document that has already been
  * read without syntax errors, and reports every problem it finds, not just the first:
- * 1. Values that must be quoted (interval, session_date, start) are quoted,
+ * 1. Values that must be quoted (interval, rest, session_date, start) are quoted,
  *    because other YAML readers turn unquoted 1:10 into 70.
  * 2. zod checks the shape and values against the schema below.
  * 3. Lanes: every lane named on a set, round or section is declared at the
@@ -100,6 +100,7 @@ const setFields = {
   stroke: text.optional(),
   description: text,
   interval: interval.optional(),
+  rest: interval.optional(),
   notes: text.optional(),
 };
 const setError = { error: "must be a set with reps, distance and description" };
@@ -112,13 +113,18 @@ const setOverrideSchema = z.strictObject(
     stroke: text.optional(),
     description: text.optional(),
     interval: interval.optional(),
+    rest: interval.optional(),
     notes: text.optional(),
   },
   { error: "must be the values that differ for this lane" },
 );
 
 const roundOverrideSchema = z.strictObject(
-  { rounds: count.optional(), notes: text.optional() },
+  {
+    rounds: count.optional(),
+    rest: interval.optional(),
+    notes: text.optional(),
+  },
   { error: "must be the values that differ for this lane" },
 );
 
@@ -137,6 +143,7 @@ function roundOf<T extends z.ZodType>(set: T) {
     sets: z
       .array(set, { error: "must be a list of sets" })
       .min(1, "must have at least one set"),
+    rest: interval.optional(),
     notes: text.optional(),
   };
 }
@@ -191,6 +198,7 @@ const sessionSchema = z.strictObject(
 export type RawSession = z.infer<typeof sessionSchema>;
 export type RawSection = z.infer<typeof sectionSchema>;
 export type RawSet = z.infer<typeof setSchema>;
+export type RawRoundOverride = z.infer<typeof roundOverrideSchema>;
 export type RawEntry = RawSet | z.infer<typeof roundSchema>;
 
 /** A set or round in one lane's own sets, which has no lanes of its own. */
@@ -204,6 +212,7 @@ type RawLaneEntry =
 
 const QUOTED_FIELDS = new Map<string, (text: string) => boolean>([
   ["interval", (text) => succeeds(() => parseInterval(text))],
+  ["rest", (text) => succeeds(() => parseInterval(text))],
   ["session_date", isDate],
   ["start", (text) => succeeds(() => formatClock(text, 0))],
 ]);

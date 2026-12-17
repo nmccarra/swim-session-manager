@@ -1,4 +1,5 @@
 /** The screen between sections. */
+import { swims } from "../../session/timeline";
 import { nextSection, restartSection } from "../../timer/engine";
 import { formatDistance } from "../format";
 import type { SectionCompleteProps } from "../types";
@@ -13,7 +14,7 @@ export function SectionComplete({ states, pool, act }: SectionCompleteProps) {
   /** "8 reps · 600m", or "Lane 1: 8 reps · 600m" with lanes. */
   const summary = states.map((state) => {
     const section = state.timeline.sections[state.sectionIndex];
-    const text = `${section?.reps.length ?? 0} reps · ${formatDistance(section?.distance ?? 0, pool)}`;
+    const text = `${swims(section?.reps ?? []).length} reps · ${formatDistance(section?.distance ?? 0, pool)}`;
     return state.timeline.name ? `${state.timeline.name}: ${text}` : text;
   });
   const nextDistances = states
