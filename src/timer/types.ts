@@ -1,7 +1,7 @@
 /**
  * The types the timer engine works with. engine.ts holds the logic.
  */
-import type { SessionTimeline } from "../session/types";
+import type { LaneTimeline } from "../session/types";
 
 /** Where the timer is: waiting, swimming, stopped by the coach, or done with a section or the session. */
 export type TimerStatus =
@@ -10,7 +10,7 @@ export type TimerStatus =
 /** Everything the timer knows. Engine functions take one and return the next. */
 export interface TimerState {
   /** The session being run, expanded into reps. */
-  timeline: SessionTimeline;
+  timeline: LaneTimeline;
   /** Which section is on screen. */
   sectionIndex: number;
   /** Which rep of that section is being swum, or is next when ready. */

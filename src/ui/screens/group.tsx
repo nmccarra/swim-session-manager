@@ -40,7 +40,7 @@ function SessionItem({ entry }: SessionItemProps) {
   }
   const { session } = entry.result;
   const distance = formatDistance(
-    sessionTimeline(session).distance,
+    sessionTimeline(session).lanes[0].distance,
     session.pool,
   );
   return (

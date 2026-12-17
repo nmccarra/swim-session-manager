@@ -1,5 +1,5 @@
 /** The types the screens work with. */
-import type { Session, SessionTimeline } from "../session/types";
+import type { LaneTimeline, Session } from "../session/types";
 import type { TimerState } from "../timer/types";
 import type { Group, SessionEntry } from "../sources/types";
 
@@ -82,8 +82,8 @@ export interface TimerHandle {
 // Runner props
 
 export interface RunnerProps {
-  /** The session to run, expanded into reps. */
-  timeline: SessionTimeline;
+  /** The lane to run, expanded into reps. Sessions with more lanes show the first until #42. */
+  timeline: LaneTimeline;
   /** The pool length, such as "25m", for writing distances in metres or yards. */
   pool?: string | undefined;
 }
@@ -143,6 +143,6 @@ export interface BeepMoment {
 }
 
 export interface SessionCompleteProps {
-  timeline: SessionTimeline;
+  timeline: LaneTimeline;
   pool?: string | undefined;
 }

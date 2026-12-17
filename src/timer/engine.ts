@@ -19,12 +19,12 @@
  * restarts the rep or the section, skips the rep, or moves to another section,
  * and each of those starts running straight away.
  */
-import type { Rep, SessionTimeline } from "../session/types";
+import type { LaneTimeline, Rep } from "../session/types";
 import type { DigitColour, TimerState } from "./types";
 
 /** A timer waiting to start the first rep of a section. */
 export function createTimer(
-  timeline: SessionTimeline,
+  timeline: LaneTimeline,
   sectionIndex = 0,
 ): TimerState {
   return {

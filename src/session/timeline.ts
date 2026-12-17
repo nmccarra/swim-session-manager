@@ -9,15 +9,21 @@
  * interval, DEFAULT_INTERVAL_PER_100, scaled to its distance. The default only
  * sets planned times: when the session runs, a rep with no interval counts up
  * until "next rep" is tapped.
+ *
+ * A session with lanes is expanded once per lane, with that lane's changes
+ * applied (see sectionForLane), so each lane gets its own reps and planned
+ * times. A session without lanes has one, unnamed.
  */
 import { formatClock } from "./time";
 import type {
+  LaneTimeline,
   Rep,
   RoundPosition,
   Section,
   SectionTimeline,
   Session,
   SessionTimeline,
+  SetEntry,
   SetItem,
 } from "./types";
 
@@ -25,10 +31,25 @@ import type {
 export const DEFAULT_INTERVAL_PER_100 = 120;
 
 export function sessionTimeline(session: Session): SessionTimeline {
+  const [first, ...others] = session.lanes ?? [undefined];
+  return {
+    lanes: [
+      laneTimeline(session, first),
+      ...others.map((lane) => laneTimeline(session, lane)),
+    ],
+  };
+}
+
+/** One lane's sections as it swims them. lane is absent for a session without lanes. */
+export function laneTimeline(session: Session, lane?: string): LaneTimeline {
   const sections: SectionTimeline[] = [];
   let offset = 0;
   for (const section of session.sections) {
-    const expanded = sectionTimeline(section, offset, session.start);
+    const expanded = sectionTimeline(
+      sectionForLane(section, lane),
+      offset,
+      session.start,
+    );
     sections.push(expanded);
     offset += expanded.plannedDuration;
   }
@@ -36,7 +57,35 @@ export function sessionTimeline(session: Session): SessionTimeline {
     sections,
     distance: sum(sections.map((section) => section.distance)),
     plannedDuration: offset,
+    ...(lane !== undefined && { name: lane }),
   };
+}
+
+/**
+ * A section as one lane swims it: the lane's own sets if the section gives
+ * it some, otherwise the shared sets with the lane's changes applied.
+ */
+export function sectionForLane(section: Section, lane?: string): Section {
+  if (lane === undefined) return section;
+  const sets = section.lanes?.[lane] ?? section.sets;
+  return {
+    name: section.name,
+    sets: sets.map((entry) => entryForLane(entry, lane)),
+    ...(section.notes !== undefined && { notes: section.notes }),
+  };
+}
+
+function entryForLane(entry: SetEntry, lane: string): SetEntry {
+  if (entry.kind === "set") return setForLane(entry, lane);
+  return {
+    ...entry,
+    ...entry.lanes?.[lane],
+    sets: entry.sets.map((set) => setForLane(set, lane)),
+  };
+}
+
+function setForLane(set: SetItem, lane: string): SetItem {
+  return { ...set, ...set.lanes?.[lane] };
 }
 
 /**

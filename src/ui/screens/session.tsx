@@ -8,7 +8,8 @@ import { Runner } from "./runner";
 import { BackLink } from "./shared";
 
 export function SessionScreen({ entry, session }: SessionScreenProps) {
-  const timeline = useMemo(() => sessionTimeline(session), [session]);
+  // One lane until the runner shows lanes side by side (#42).
+  const timeline = useMemo(() => sessionTimeline(session).lanes[0], [session]);
   return (
     <main class="screen session">
       <BackLink
