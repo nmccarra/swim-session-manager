@@ -3,7 +3,7 @@ import sampleText from "../../resources/sessions/white/2026-12-04-100-free-race-
 import twoLaneText from "../../resources/sessions/white/2026-12-11-two-lane-race-pace.yaml?raw";
 import { parseSession } from "./parse";
 import { sectionTimeline, sessionTimeline } from "./timeline";
-import type { Section } from "./types";
+import type { Section, SetEntry, SetItem } from "./types";
 
 const parsed = parseSession(sampleText);
 if (!parsed.ok) throw new Error(parsed.errors.join("\n"));
@@ -246,5 +246,91 @@ describe("lanes", () => {
     expect([lane1.plannedDuration, lane2?.plannedDuration]).toEqual([
       1820, 1690,
     ]);
+  });
+});
+
+describe("rest", () => {
+  const set = (reps: number, changes: Partial<SetItem> = {}): SetItem => ({
+    kind: "set",
+    reps,
+    distance: 50,
+    description: "Fast",
+    interval: 60,
+    ...changes,
+  });
+  const expand = (...sets: SetEntry[]) =>
+    sectionTimeline({ name: "Main Set", sets });
+  /** Each entry as its length, with R for a rest. */
+  const shape = (...sets: SetEntry[]) =>
+    expand(...sets).reps.map((rep) =>
+      rep.rest ? `R${rep.interval}` : `${rep.interval}`,
+    );
+
+  it("comes once after a set, after its last rep", () => {
+    expect(shape(set(2, { rest: 30 }), set(1))).toEqual([
+      "60",
+      "60",
+      "R30",
+      "60",
+    ]);
+  });
+
+  it("comes after every round, including the last when another set follows", () => {
+    const rounds: SetEntry = {
+      kind: "round",
+      rounds: 2,
+      rest: 90,
+      sets: [set(1)],
+    };
+    expect(shape(rounds, set(1))).toEqual(["60", "R90", "60", "R90", "60"]);
+  });
+
+  it("is left out at the end of a section", () => {
+    expect(shape(set(1, { rest: 30 }))).toEqual(["60"]);
+    const rounds: SetEntry = {
+      kind: "round",
+      rounds: 2,
+      rest: 90,
+      sets: [set(1, { rest: 30 })],
+    };
+    const { reps, plannedDuration } = expand(rounds);
+    expect(reps).toHaveLength(3);
+    expect(plannedDuration).toBe(60 + 120 + 60);
+  });
+
+  it("adds a set's rest and its round's into one", () => {
+    const rounds: SetEntry = {
+      kind: "round",
+      rounds: 2,
+      rest: 60,
+      sets: [set(1, { rest: 30 })],
+    };
+    expect(shape(rounds)).toEqual(["60", "R90", "60"]);
+    expect(expand(rounds).reps[1]?.label).toBe("Rest 1:30");
+  });
+
+  it("treats 0:00 as no rest, so a lane can drop it", () => {
+    expect(shape(set(1, { rest: 0 }), set(1))).toEqual(["60", "60"]);
+  });
+
+  it("takes time but adds no distance, and keeps the place in the round", () => {
+    const { reps, distance } = expand(
+      {
+        kind: "round",
+        rounds: 2,
+        sets: [set(1, { rest: 30 }), set(1)],
+      },
+      set(1),
+    );
+    expect(distance).toBe(250);
+    expect(reps.map((rep) => rep.plannedStart)).toEqual([
+      0, 60, 90, 150, 210, 240, 300,
+    ]);
+    expect(reps[1]?.round).toEqual({
+      number: 1,
+      total: 2,
+      repInRound: 1,
+      repsPerRound: 2,
+    });
   });
 });

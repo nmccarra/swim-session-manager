@@ -118,6 +118,8 @@ export interface RepDotsProps {
   total: number;
   /** How many are completed and filled. The circle after them is the current one. */
   done: number;
+  /** True during a rest, when no circle is the current one. */
+  resting?: boolean;
   /** Green for reps, purple for rounds. */
   colour: "green" | "purple";
   /** Read out by screen readers in place of the circles, such as "Rep 2 of 8". */

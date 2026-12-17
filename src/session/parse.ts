@@ -5,12 +5,13 @@
  * 1. The yaml package reads the text. Syntax errors stop here.
  * 2. validateSession checks the document (see validate.ts).
  * 3. A missing session_date becomes today, and the checked file is converted
- *    to the Session the app uses, with intervals in seconds.
+ *    to the Session the app uses, with intervals and rests in seconds.
  */
 import { LineCounter, parseDocument } from "yaml";
 import { parseInterval } from "./time";
 import type {
   Round,
+  RoundOverride,
   Section,
   Session,
   SetEntry,
@@ -20,6 +21,7 @@ import type {
 import {
   validateSession,
   type RawEntry,
+  type RawRoundOverride,
   type RawSection,
   type RawSession,
   type RawSet,
@@ -92,8 +94,11 @@ function toEntry(raw: RawEntry): SetEntry {
       kind: "round",
       rounds: raw.rounds,
       sets: raw.sets.map(toSetItem),
+      ...(raw.rest !== undefined && { rest: parseInterval(raw.rest) }),
       ...(raw.notes !== undefined && { notes: raw.notes }),
-      ...(raw.lanes !== undefined && { lanes: byLane(raw.lanes, setOnly) }),
+      ...(raw.lanes !== undefined && {
+        lanes: byLane(raw.lanes, toRoundOverride),
+      }),
     };
     return round;
   }
@@ -110,16 +115,26 @@ function toSetItem(raw: RawSet): SetItem {
     ...(raw.interval !== undefined && {
       interval: parseInterval(raw.interval),
     }),
+    ...(raw.rest !== undefined && { rest: parseInterval(raw.rest) }),
     ...(raw.notes !== undefined && { notes: raw.notes }),
     ...(raw.lanes !== undefined && { lanes: byLane(raw.lanes, toOverride) }),
   };
 }
 
 function toOverride(raw: NonNullable<RawSet["lanes"]>[string]): SetOverride {
-  const { interval, ...rest } = raw;
+  const { interval, rest, ...others } = raw;
   return {
-    ...setOnly(rest),
+    ...setOnly(others),
     ...(interval !== undefined && { interval: parseInterval(interval) }),
+    ...(rest !== undefined && { rest: parseInterval(rest) }),
+  };
+}
+
+function toRoundOverride(raw: RawRoundOverride): RoundOverride {
+  const { rest, ...others } = raw;
+  return {
+    ...setOnly(others),
+    ...(rest !== undefined && { rest: parseInterval(rest) }),
   };
 }
 

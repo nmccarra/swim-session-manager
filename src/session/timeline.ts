@@ -10,11 +10,16 @@
  * sets planned times: when the session runs, a rep with no interval counts up
  * until the coach moves on with Skip rep or Next section.
  *
+ * Rest after a set or a round is an entry of its own in the list, with its
+ * length as its interval, so the timer counts it down and moves on as it does
+ * for a swim. Rest at the end of a section is left out, because the runner
+ * stops there anyway.
+ *
  * A session with lanes is expanded once per lane, with that lane's changes
  * applied (see sectionForLane), so each lane gets its own reps and planned
  * times. A session without lanes has one, unnamed.
  */
-import { formatClock } from "./time";
+import { formatClock, formatSeconds } from "./time";
 import type {
   LaneTimeline,
   Rep,
@@ -99,6 +104,8 @@ export function sectionTimeline(
 ): SectionTimeline {
   const reps: Rep[] = [];
   let offset = plannedStart;
+  const clockAt = (seconds: number) =>
+    start !== undefined && { plannedClock: formatClock(start, seconds / 60) };
   // roundOf gives the next rep's place in its round; absent outside rounds.
   const add = (
     set: SetItem,
@@ -115,12 +122,34 @@ export function sectionTimeline(
         plannedDuration,
         ...(roundOf !== undefined && { round: roundOf() }),
         ...(set.interval !== undefined && { interval: set.interval }),
-        ...(start !== undefined && {
-          plannedClock: formatClock(start, offset / 60),
-        }),
+        ...clockAt(offset),
       });
       offset += plannedDuration;
     }
+    addRest(set.rest);
+  };
+  // Rest after the last swim added. A set's rest and then its round's are one longer rest.
+  const addRest = (seconds = 0) => {
+    const last = reps.at(-1);
+    if (seconds === 0 || last === undefined) return;
+    const before = last.rest ? last.plannedDuration : 0;
+    if (last.rest) removeLast();
+    const length = before + seconds;
+    reps.push({
+      label: `Rest ${formatSeconds(length)}`,
+      rest: true,
+      distance: 0,
+      notes: [],
+      plannedStart: offset,
+      plannedDuration: length,
+      interval: length,
+      ...(last.round !== undefined && { round: last.round }),
+      ...clockAt(offset),
+    });
+    offset += length;
+  };
+  const removeLast = () => {
+    offset -= reps.pop()?.plannedDuration ?? 0;
   };
 
   for (const entry of section.sets) {
@@ -140,8 +169,10 @@ export function sectionTimeline(
       for (const set of entry.sets) {
         add(set, roundOf, entry.notes);
       }
+      addRest(entry.rest);
     }
   }
+  if (reps.at(-1)?.rest) removeLast();
 
   return {
     name: section.name,
@@ -151,6 +182,11 @@ export function sectionTimeline(
     plannedDuration: offset - plannedStart,
     ...(section.notes !== undefined && { notes: section.notes }),
   };
+}
+
+/** The swims in a list of reps, without the rests between them. */
+export function swims(reps: readonly Rep[]): Rep[] {
+  return reps.filter((rep) => !rep.rest);
 }
 
 /** "50 FC kick, 25 fast / 25 easy", or "25, Streamline glide" with no stroke. */

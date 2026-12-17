@@ -468,6 +468,12 @@ button.primary.stop {
   font-size: 1.4rem;
 }
 
+/* Rest between swims: the label stands out, so it isn't read as a swim. */
+.rep.resting .label {
+  font-weight: 700;
+  color: var(--accent);
+}
+
 /* A lane that finished its section first waits on a dimmed 0:00. */
 .rep.finished .clock .digits {
   opacity: 0.3;
