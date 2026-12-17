@@ -34,7 +34,7 @@ sections:
         description: Easy
 `);
 if (!parsed.ok) throw new Error(parsed.errors.join("\\n"));
-const timeline = sessionTimeline(parsed.session).lanes[0];
+const timeline = sessionTimeline(parsed.session);
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2026-12-04T19:30:00") });
@@ -106,7 +106,9 @@ describe("notes panel", () => {
 
   it("sits below the main card, which no longer lists notes", () => {
     const { container } = showRunner();
-    expect(container.querySelector(".runner + .notes-panel")).not.toBeNull();
+    expect(
+      container.querySelector(".runner-layout + .notes-panel"),
+    ).not.toBeNull();
     expect(container.querySelector(".runner li")).toBeNull();
   });
 });

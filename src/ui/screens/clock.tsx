@@ -5,6 +5,7 @@ import {
   elapsedSeconds,
   remainingSeconds,
 } from "../../timer/engine";
+import { isFinished } from "../../timer/lanes";
 import type { ClockProps } from "../types";
 
 /**
@@ -15,8 +16,18 @@ import type { ClockProps } from "../types";
  *
  * While running and amber or red, the digits blink, so the warning is seen
  * from the water: once a second for amber, twice a second for red.
+ *
+ * A lane that has finished its section before the others shows 0:00, dimmed,
+ * while it waits.
  */
 export function Clock({ state, now }: ClockProps) {
+  if (isFinished(state)) {
+    return (
+      <div class="clock finished">
+        <span class="digits">0:00</span>
+      </div>
+    );
+  }
   const elapsed = formatSeconds(elapsedSeconds(state, now));
   const remaining = remainingSeconds(state, now);
   const stopped = state.status === "stopped" && (

@@ -27,7 +27,7 @@ sections:
         interval: "2:00"
 `);
 if (!parsed.ok) throw new Error(parsed.errors.join("\\n"));
-const timeline = sessionTimeline(parsed.session).lanes[0];
+const timeline = sessionTimeline(parsed.session);
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2026-12-04T19:30:00") });
@@ -82,6 +82,12 @@ describe("buttons", () => {
       "Next section ›",
     ]);
     expect(button("‹ Previous section")?.disabled).toBe(true);
+  });
+
+  it("puts the buttons in their own card, after the runner card", () => {
+    const { container } = showRunner();
+    expect(container.querySelector(".runner + .controls-card")).not.toBeNull();
+    expect(container.querySelector(".runner button")).toBeNull();
   });
 
   it("shows Next rep only for a running rep with no interval", () => {

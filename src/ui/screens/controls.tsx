@@ -1,11 +1,15 @@
 /**
- * The runner's buttons. Each one runs a single engine action through useTimer,
+ * The runner's buttons, in a card of their own. Each one runs a single engine action through useTimer,
  * which stores the new state so the screen redraws.
  *
  * Stop freezes the clock. There is no resume: from stopped, the coach picks
  * restart rep, restart section, skip rep, or another section, and it starts
  * straight away. Skip rep is greyed out on a section's last rep, so a section
  * can't be ended by accident.
+ *
+ * With lanes, every button acts on every lane at the same moment, and Skip
+ * rep is greyed out once any lane is on its last rep. Next rep, for reps with
+ * no interval, is in each lane's own panel instead (repView.tsx).
  */
 import {
   currentRep,
@@ -19,16 +23,24 @@ import {
   start,
   stop,
 } from "../../timer/engine";
+import { lanesStatus } from "../../timer/lanes";
 import type { ControlsProps } from "../types";
 
-export function Controls({ state, act }: ControlsProps) {
-  const { status, sectionIndex, timeline } = state;
+export function Controls({ states, act }: ControlsProps) {
+  const [first] = states;
+  if (!first) return null;
+  const status = lanesStatus(states);
+  // Sections are shared, so any lane says where the session is.
+  const { sectionIndex, timeline } = first;
   const isFirstSection = sectionIndex === 0;
   const isLastSection = sectionIndex === timeline.sections.length - 1;
-  const noInterval = currentRep(state)?.interval === undefined;
-  const isLastRep = nextRepInSection(state) === undefined;
+  const oneLane = states.length === 1;
+  const noInterval = currentRep(first)?.interval === undefined;
+  const isLastRep = states.some(
+    (state) => nextRepInSection(state) === undefined,
+  );
   return (
-    <div class="controls">
+    <div class="controls controls-card">
       <div class="main-controls">
         {status === "ready" && (
           <button class="primary" type="button" onClick={() => act(start)}>
@@ -45,7 +57,7 @@ export function Controls({ state, act }: ControlsProps) {
             Restart rep
           </button>
         )}
-        {status === "running" && noInterval && (
+        {status === "running" && oneLane && noInterval && (
           <button class="primary" type="button" onClick={() => act(nextRep)}>
             Next rep
           </button>

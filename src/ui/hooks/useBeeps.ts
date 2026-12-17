@@ -13,6 +13,10 @@
  *   screen was asleep.
  *
  * Reps with no interval, and a timer that isn't running, never beep.
+ *
+ * With lanes, every lane counts down and gives its long beep. Each draw plays
+ * at most one short beep and one long beep, so lanes counting the same second
+ * beep once, not over each other.
  */
 import { useEffect, useRef } from "preact/hooks";
 import { currentRep, remainingSeconds } from "../../timer/engine";
@@ -22,7 +26,7 @@ import type { BeepMoment } from "../types";
 
 const BEEP_AT = [5, 4, 3, 2, 1];
 
-export function useBeeps(state: TimerState, now: number): void {
+export function useBeeps(states: readonly TimerState[], now: number): void {
   // Sound only plays after a tap or key press, so unlock it on the first one.
   useEffect(() => {
     window.addEventListener("pointerdown", unlockAudio);
@@ -33,29 +37,41 @@ export function useBeeps(state: TimerState, now: number): void {
     };
   }, []);
 
-  // The last draw, to compare with.
-  const previous = useRef<BeepMoment | undefined>(undefined);
+  // The last draw, one moment per lane, to compare with.
+  const previous = useRef<BeepMoment[] | undefined>(undefined);
   // No dependency list: runs after every draw.
   useEffect(() => {
-    const before = previous.current;
-    const current = momentOf(state, now);
-    previous.current = current;
-    if (before === undefined) return;
-    if (timeRanOut(before, state)) {
-      longBeep();
-      return;
-    }
-    const changed =
-      current.secondsLeft !== before.secondsLeft ||
-      current.repStartedAt !== before.repStartedAt;
-    if (
-      changed &&
-      current.secondsLeft !== undefined &&
-      BEEP_AT.includes(current.secondsLeft)
-    ) {
-      beep();
-    }
+    const befores = previous.current;
+    const currents = states.map((state) => momentOf(state, now));
+    previous.current = currents;
+    if (befores === undefined) return;
+    const ranOut = states.map((state, lane) => {
+      const before = befores[lane];
+      return before !== undefined && timeRanOut(before, state);
+    });
+    if (ranOut.includes(true)) longBeep();
+    // A lane whose own time has just run out doesn't count down in the same
+    // draw, even if its next rep is 5 seconds or shorter.
+    const countingDown = currents.some((current, lane) => {
+      const before = befores[lane];
+      return (
+        !ranOut[lane] && before !== undefined && countdownBeep(before, current)
+      );
+    });
+    if (countingDown) beep();
   });
+}
+
+/** True when the seconds left changed to 5, 4, 3, 2 or 1, or a new rep started there. */
+function countdownBeep(before: BeepMoment, current: BeepMoment): boolean {
+  const changed =
+    current.secondsLeft !== before.secondsLeft ||
+    current.repStartedAt !== before.repStartedAt;
+  return (
+    changed &&
+    current.secondsLeft !== undefined &&
+    BEEP_AT.includes(current.secondsLeft)
+  );
 }
 
 function momentOf(state: TimerState, now: number): BeepMoment {
