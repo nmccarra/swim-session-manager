@@ -1,0 +1,65 @@
+title: Threshold / 3x7x100
+session_date: "2026-12-17"
+pool: 25m
+lanes: [Lane 1, Lane 2]
+sections:
+  - name: Warm Up
+    distance: 800
+    sets:
+      - reps: 1
+        distance: 400
+        stroke: FC/BC
+        description: Swim and kick by 100s
+        notes: >-
+          75 FC swim + 25 FC kick;
+          50 swim + 25 FC kick + 25 BC kick;
+          25 swim + 25 FC kick + 25 BC kick + 25 FC kick;
+          100 swim.
+      - reps: 1
+        distance: 400
+        stroke: FC/BR/BC
+        description: 100 FC + 100 BR + 100 BC + 100 FC
+
+  - name: Pre-set
+    distance: 400
+    notes: Balance.
+    sets:
+      - reps: 4
+        distance: 50
+        stroke: FC
+        description: 25 tap-tap / 25 swim
+        interval: "1:10"
+      - reps: 4
+        distance: 50
+        stroke: FC
+        description: 25 3-kick switch / 25 swim
+        interval: "1:10"
+
+  # 3 rounds of 6 x 100 (Lane 2, the faster lane: 7 x 100). Round 3 is BC on
+  # its own interval, so it is a set of its own.
+  - name: Main Set
+    sets:
+      - rounds: 2
+        sets:
+          - reps: 6
+            distance: 100
+            stroke: FC
+            description: Threshold
+            interval: "1:55"
+            lanes:
+              Lane 2: { reps: 7, interval: "1:50" }
+      - reps: 6
+        distance: 100
+        stroke: BC
+        description: Threshold, round 3
+        interval: "2:15"
+        lanes:
+          Lane 2: { reps: 7, interval: "2:10" }
+
+  - name: Underwaters + Turns
+    distance: 200
+    sets:
+      - reps: 8
+        distance: 25
+        description: Choice, start on turn, fast to 12.5m, then easy
+        interval: "1:00"
