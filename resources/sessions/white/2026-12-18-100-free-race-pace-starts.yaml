@@ -1,0 +1,68 @@
+# The main set is the recovering group's set only; the coach runs the race
+# 100s. Two lanes for the post-set's two intervals: Lane 1 has the first.
+title: 100 free race pace + starts
+session_date: "2026-12-18"
+pool: 25m
+lanes: [Lane 1, Lane 2]
+sections:
+  - name: Warm Up
+    distance: 600
+    sets:
+      - reps: 1
+        distance: 400
+        stroke: Mixed
+        description: 100 FC, 50 FC kick, 100 BC, 50 BC kick, 100 reverse IM
+      - reps: 4
+        distance: 50
+        stroke: Choice
+        description: Build 1-4, slow to fast
+        interval: "1:10"
+
+  - name: Main Set
+    distance: 500
+    notes: >-
+      Recovering group. Race group: 100 FC, 100 BC, 100 choice at 100 free
+      race pace.
+    sets:
+      - reps: 1
+        distance: 200
+        stroke: FC
+        description: Easy
+        interval: "4:00"
+      - reps: 1
+        distance: 200
+        stroke: BC
+        description: Easy
+        interval: "4:30"
+      - reps: 1
+        distance: 100
+        stroke: Choice
+        description: Build
+        interval: "2:00"
+
+  - name: Post Set
+    distance: 800
+    sets:
+      - rounds: 2
+        sets:
+          - reps: 1
+            distance: 100
+            stroke: Free-IM
+            description: Kick
+            interval: "2:30"
+            lanes:
+              Lane 2: { interval: "2:40" }
+          - reps: 1
+            distance: 100
+            stroke: Free-IM
+            description: Pull
+            interval: "2:10"
+            lanes:
+              Lane 2: { interval: "2:15" }
+          - reps: 1
+            distance: 200
+            stroke: Free-IM
+            description: Swim
+            interval: "4:10"
+            lanes:
+              Lane 2: { interval: "4:20" }
