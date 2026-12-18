@@ -1,0 +1,87 @@
+# Three lanes, on the Notion page's three intervals: Lane 1 fastest,
+# Lane 3 slowest. Everything else is the same in every lane.
+title: A3 aerobic & race rhythm
+session_date: "2026-12-18"
+pool: 25m
+lanes: [Lane 1, Lane 2, Lane 3]
+sections:
+  - name: Warm Up
+    distance: 800
+    sets:
+      - reps: 4
+        distance: 200
+        stroke: FC/BC
+        description: Swim, kick, pull, swim by 50s
+
+  - name: Technique
+    distance: 800
+    notes: Catch and forearm engagement.
+    sets:
+      - reps: 8
+        distance: 50
+        stroke: FC
+        description: 25 dog-paddle drill / 25 swim
+        interval: "1:10"
+        notes: Drill is 2 short dog + 1 long dog, repeat.
+      - reps: 8
+        distance: 50
+        stroke: FC
+        description: 25 fist drill / 25 swim
+        interval: "1:10"
+
+  - name: Main Set
+    distance: 2400
+    notes: Hold a consistent A3 intensity throughout.
+    sets:
+      - rounds: 2
+        sets:
+          - reps: 1
+            distance: 400
+            stroke: FC
+            description: A3
+            interval: "6:00"
+            lanes:
+              Lane 2: { interval: "6:20" }
+              Lane 3: { interval: "6:40" }
+          - reps: 1
+            distance: 200
+            stroke: FC
+            description: A3
+            interval: "2:50"
+            lanes:
+              Lane 2: { interval: "3:00" }
+              Lane 3: { interval: "3:15" }
+          - reps: 3
+            distance: 100
+            stroke: FC
+            description: A3
+            interval: "1:30"
+            lanes:
+              Lane 2: { interval: "1:40" }
+              Lane 3: { interval: "1:50" }
+      - reps: 4
+        distance: 150
+        stroke: IM (no FC)
+        description: A3
+        interval: "2:15"
+        lanes:
+          Lane 2: { interval: "2:30" }
+          Lane 3: { interval: "2:45" }
+
+  - name: Post-set
+    distance: 400
+    sets:
+      - reps: 8
+        distance: 50
+        stroke: No. 1
+        description: 200 race rhythm
+        interval: "1:10"
+        notes: Active kick, turns and breakouts.
+
+  - name: Warm Down
+    distance: 200
+    sets:
+      - reps: 1
+        distance: 200
+        stroke: Choice
+        description: Easy
