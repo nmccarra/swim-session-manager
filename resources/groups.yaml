@@ -4,3 +4,5 @@
 groups:
   - id: white
     name: White squad
+  - id: senior
+    name: Senior squad
